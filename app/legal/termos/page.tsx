@@ -52,7 +52,7 @@ export default function PaginaTermos() {
           é opcional e específica. Ela não é exigida para registrar um lançamento manual.
         </p>
         <p>
-          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias.
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
         </p>
       </section>
     </DocumentoLegal>
