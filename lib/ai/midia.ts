@@ -3,9 +3,14 @@ import { ErroIa } from "@/lib/ai/erro";
 
 // A borda valida o MIME/tamanho pelo contrato. Aqui conferimos o contêiner
 // antes do envio ao provedor, inclusive quando ele é chamado fora da rota.
-function jpeg(b: Buffer): boolean {
-  if (b.readUInt16BE(0) !== 0xffd8 || b.includes(Buffer.from("Exif\0\0", "binary"))) return false;
-  return b[2] === 0xff && b.readUInt16BE(b.length - 2) === 0xffd9;
+type Verificacao = "assinatura" | "exif" | "fim";
+
+const temExif = (b: Buffer) => b.includes(Buffer.from("Exif\0\0", "binary"));
+
+function falhaJpeg(b: Buffer): Verificacao | null {
+  if (b.readUInt16BE(0) !== 0xffd8 || b[2] !== 0xff) return "assinatura";
+  if (temExif(b)) return "exif";
+  return b.readUInt16BE(b.length - 2) === 0xffd9 ? null : "fim";
 }
 
 function png(b: Buffer): boolean {
@@ -52,7 +57,6 @@ function mpeg(b: Buffer): boolean {
 }
 
 const assinaturas: Record<string, (b: Buffer) => boolean> = {
-  "image/jpeg": jpeg,
   "image/png": png,
   "image/webp": (b) => riff(b, "WEBP"),
   "audio/wav": (b) => riff(b, "WAVE"),
@@ -62,8 +66,23 @@ const assinaturas: Record<string, (b: Buffer) => boolean> = {
   "audio/mp4": (b) => b.toString("latin1", 4, 8) === "ftyp" && b.includes("soun") && !b.includes("vide"),
 };
 
+function falhaMidia(mime: string, b: Buffer): Verificacao | null {
+  if (b.length < 16) return "assinatura";
+  if (mime === "image/jpeg") return falhaJpeg(b);
+  return assinaturas[mime]?.(b) ? null : "assinatura";
+}
+
 export async function validarMidia(entrada: IngestRequest): Promise<void> {
   if (entrada.kind === "texto") return;
+  const mime = entrada.arquivo.type;
   const bytes = Buffer.from(await entrada.arquivo.arrayBuffer());
-  if (bytes.length < 16 || !assinaturas[entrada.arquivo.type]?.(bytes)) throw new ErroIa("entrada");
+  const verificacao = falhaMidia(mime, bytes);
+  if (!verificacao) return;
+  // Diagnóstico sem conteúdo: só tamanho, 12 bytes de cabeçalho e 2 do fim. Nunca nome nem outros bytes.
+  console.warn(JSON.stringify({
+    evento: "midia_invalida", kind: entrada.kind, mime, bytes: bytes.length,
+    inicioHex: bytes.subarray(0, 12).toString("hex"), fimHex: bytes.subarray(-2).toString("hex"),
+    temExif: temExif(bytes), verificacao,
+  }));
+  throw new ErroIa("entrada");
 }
