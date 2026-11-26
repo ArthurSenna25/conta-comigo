@@ -36,7 +36,7 @@ const ICONE: Record<string, ReactNode> = {
 };
 
 const ITEM =
-  "relative flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] text-sm font-bold no-underline " +
+  "relative flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] text-xs font-bold no-underline " +
   "transition-transform duration-150 ease-[var(--ease-cc)] focus-visible:outline-offset-[-2px]";
 
 /**
@@ -50,15 +50,16 @@ export function Abas() {
 
   return (
     <>
-      <div aria-hidden="true" className="h-[calc(var(--abas-h)+34px)] shrink-0" />
-      {/* Esmaece o conteúdo que rola por baixo da barra em vez de o texto colidir com ela; com o FAB na tela (painel), sobe até ele. */}
+      {/* Com o FAB na tela (painel) o fim da rolagem sobe acima dele. */}
+      <div aria-hidden="true" className="h-[calc(var(--abas-h)+34px)] shrink-0 [body:has([data-fab])_&]:h-[calc(var(--abas-h)+100px)]" />
+      {/* Faixa que o conteúdo atravessa por baixo da barra. Com o FAB (painel) ela é opaca até o topo dele: nada fica sob o botão em repouso. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[var(--z-scrim)] h-[calc(var(--abas-h)+28px)] [body:has([data-fab])_&]:h-[calc(var(--abas-h)+84px)] bg-[linear-gradient(to_top,var(--bg)_55%,transparent)]"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[var(--z-scrim)] h-[calc(var(--abas-h)+28px)] [body:has([data-fab])_&]:h-[calc(var(--abas-h)+100px)] bg-[linear-gradient(to_top,var(--bg)_55%,transparent)] [body:has([data-fab])_&]:bg-[linear-gradient(to_top,var(--bg)_calc(var(--abas-h)+64px),transparent)]"
       />
       <nav
         aria-label="Principal"
-        className="fixed inset-x-3 bottom-[calc(14px+env(safe-area-inset-bottom))] z-[var(--z-tabbar)] mx-auto flex max-w-[456px] gap-1 rounded-[26px] border border-line-strong bg-[oklch(0.20_0.03_255/0.94)] p-1.5 shadow-[var(--shadow-nav)] backdrop-blur-[20px]"
+        className="fixed inset-x-3 bottom-[calc(14px+env(safe-area-inset-bottom))] z-[var(--z-tabbar)] mx-auto flex max-w-[456px] gap-0.5 rounded-[26px] border border-line-strong bg-[oklch(0.20_0.03_255/0.94)] p-1.5 shadow-[var(--shadow-nav)] backdrop-blur-[20px]"
       >
         {ABAS.map(({ href, rotulo, ativo }) => {
           const icone = (
