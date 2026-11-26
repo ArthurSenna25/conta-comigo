@@ -3,7 +3,9 @@ import { AUDIO_MAX_BYTES, IMAGEM_MAX_BYTES, IngestResponse } from "@/lib/contrac
 import { ErroIa } from "@/lib/ai/erro";
 import { POST } from "@/app/api/ingest/route";
 import { criarProcessarIngestao } from "@/app/api/ingest/processar";
-import { MENSAGEM_IA_DEMO_SO_TEXTO, MENSAGEM_IA_DEMO_TEXTO_LONGO, TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
+import {
+  IMAGEM_IA_DEMO_MAX_BYTES, MENSAGEM_IA_DEMO_IMAGEM_GRANDE, MENSAGEM_IA_DEMO_SEM_AUDIO, MENSAGEM_IA_DEMO_TEXTO_LONGO, TEXTO_IA_DEMO_MAX,
+} from "@/lib/security/demo";
 import { MENSAGEM_IA_SOMENTE_DEMO, respostaErro } from "@/lib/security/portao-api";
 
 const { autorizar, provider, reservarUsoIa } = vi.hoisted(() => ({
@@ -185,17 +187,37 @@ describe("/api/ingest com a reserva atômica de chamadas (reservar_uso_ia)", () 
     expect(reservarUsoIa).toHaveBeenCalledWith("usuario", { maxUsuario: 30, maxGlobal: 0 });
   });
 
-  it.each([["imagem", "image/jpeg"], ["audio", "audio/wav"]] as const)(
-    "demo com %s: 400 só texto, sem provedor nem reserva", async (kind, mime) => {
-      autorizar.mockResolvedValue(acessoReal(true));
-      const arquivo = new File([new Uint8Array(64)], "x", { type: mime });
-      const resposta = await POST(pedido(formulario(kind, arquivo)));
-      expect(resposta.status).toBe(400);
-      expect(await resposta.json()).toEqual({ erro: { codigo: "invalido", mensagem: MENSAGEM_IA_DEMO_SO_TEXTO } });
-      expect(provider).not.toHaveBeenCalled();
-      expect(reservarUsoIa).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    ["áudio", "audio", "audio/wav", 64, MENSAGEM_IA_DEMO_SEM_AUDIO],
+    ["imagem acima do teto da demo", "imagem", "image/jpeg", IMAGEM_IA_DEMO_MAX_BYTES + 1, MENSAGEM_IA_DEMO_IMAGEM_GRANDE],
+  ] as const)("demo com %s: 400 com mensagem fixa, sem provedor nem reserva", async (_nome, kind, mime, tamanho, mensagem) => {
+    autorizar.mockResolvedValue(acessoReal(true));
+    const arquivo = new File([new Uint8Array(tamanho)], "x", { type: mime });
+    const resposta = await POST(pedido(formulario(kind, arquivo)));
+    expect(resposta.status).toBe(400);
+    expect(await resposta.json()).toEqual({ erro: { codigo: "invalido", mensagem } });
+    expect(provider).not.toHaveBeenCalled();
+    expect(reservarUsoIa).not.toHaveBeenCalled();
+  });
+
+  it("demo com imagem pequena segue para a reserva e o provedor", async () => {
+    autorizar.mockResolvedValue(acessoReal(true));
+    reservarUsoIa.mockResolvedValue(true);
+    const arquivo = new File([new Uint8Array(IMAGEM_IA_DEMO_MAX_BYTES)], "x", { type: "image/jpeg" });
+    expect((await POST(pedido(formulario("imagem", arquivo)))).status).toBe(200);
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(reservarUsoIa).toHaveBeenCalledTimes(1);
+  });
+
+  it("conta real com imagem continua 403, sem ler o corpo", async () => {
+    autorizar.mockResolvedValue(acessoReal(false));
+    const req = pedido(formulario("imagem", new File([new Uint8Array(64)], "x", { type: "image/jpeg" })));
+    const resposta = await POST(req);
+    expect(resposta.status).toBe(403);
+    expect(await resposta.json()).toEqual({ erro: { codigo: "proibido", mensagem: MENSAGEM_IA_SOMENTE_DEMO } });
+    expect(req.bodyUsed).toBe(false);
+    expect(provider).not.toHaveBeenCalled();
+  });
 
   it("demo com texto acima do teto: 400, sem provedor nem reserva", async () => {
     autorizar.mockResolvedValue(acessoReal(true));

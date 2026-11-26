@@ -97,11 +97,18 @@ export function decidirSeed(existente: unknown): "criar" | "recriar" | "abortar"
  * ("recebi 120 do corte da Maria hoje") ou uma dúvida, e encurtam o que um visitante consegue colar ali.
  */
 export const TEXTO_IA_DEMO_MAX = 280;
-export const MENSAGEM_IA_DEMO_SO_TEXTO = "Na demonstração, a IA aceita apenas texto.";
+/**
+ * Teto da imagem na demo (AMEACAS #22): o contrato aceita 5 MB; 1,5 MB basta para uma foto de nota ou um
+ * print já redesenhados pelo cliente (JPEG, lado maior até 1.600 px) e limita o que um visitante manda ao Free.
+ */
+export const IMAGEM_IA_DEMO_MAX_BYTES = 1.5 * 1024 * 1024;
+export const MENSAGEM_IA_DEMO_SEM_AUDIO = "Na demonstração, a IA aceita texto e imagem. Áudio ainda não.";
 export const MENSAGEM_IA_DEMO_TEXTO_LONGO = `Na demonstração, escreva até ${TEXTO_IA_DEMO_MAX} caracteres.`;
+export const MENSAGEM_IA_DEMO_IMAGEM_GRANDE = "Na demonstração, a imagem pode ter até 1,5 MB.";
 
-/** Recusa da entrada de IA da demo: só texto e até TEXTO_IA_DEMO_MAX. `null` = pode seguir. */
-export function recusaEntradaIaDemo(entrada: { kind: string; texto?: string }): string | null {
-  if (entrada.kind !== "texto") return MENSAGEM_IA_DEMO_SO_TEXTO;
-  return (entrada.texto ?? "").length > TEXTO_IA_DEMO_MAX ? MENSAGEM_IA_DEMO_TEXTO_LONGO : null;
+/** Recusa da entrada de IA da demo: texto até TEXTO_IA_DEMO_MAX, imagem até IMAGEM_IA_DEMO_MAX_BYTES, nada mais. `null` = pode seguir. */
+export function recusaEntradaIaDemo(entrada: { kind: string; texto?: string; arquivo?: { size: number } }): string | null {
+  if (entrada.kind === "texto") return (entrada.texto ?? "").length > TEXTO_IA_DEMO_MAX ? MENSAGEM_IA_DEMO_TEXTO_LONGO : null;
+  if (entrada.kind === "imagem") return (entrada.arquivo?.size ?? Infinity) > IMAGEM_IA_DEMO_MAX_BYTES ? MENSAGEM_IA_DEMO_IMAGEM_GRANDE : null;
+  return MENSAGEM_IA_DEMO_SEM_AUDIO;
 }
