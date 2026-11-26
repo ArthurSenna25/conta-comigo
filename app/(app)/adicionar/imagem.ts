@@ -1,6 +1,7 @@
 // Preparação da foto/print no cliente antes de POST /api/ingest. O servidor (lib/ai/midia.ts) recusa JPEG com
 // EXIF e exige JPEG íntegro: redesenhar num canvas e exportar com toBlob tira o EXIF (GPS, aparelho) e encolhe
-// o arquivo. A imagem original nunca sai do aparelho.
+// o arquivo; limparJpeg tira o que o próprio canvas ainda grava (WebKit/iOS). A imagem original nunca sai do aparelho.
+import { limparJpeg } from "./limpar-jpeg";
 
 /** Lado maior da imagem enviada: lê nota e print com folga e cabe no teto da demo. */
 export const LADO_MAX_PX = 1600;
@@ -67,7 +68,14 @@ export async function prepararImagem(arquivo: File, maxBytes: number): Promise<F
       ctx.drawImage(bitmap, 0, 0, largura, altura);
       return new Promise((resolver) => canvas.toBlob(resolver, "image/jpeg", qualidade));
     });
-    return new File([blob], "imagem.jpg", { type: "image/jpeg" });
+    // O canvas do WebKit/iOS grava APP1 Exif/ICC no JPEG exportado; o servidor recusaria. Só encolhe: o teto continua valendo.
+    let limpo: Uint8Array<ArrayBuffer>;
+    try {
+      limpo = limparJpeg(new Uint8Array(await blob.arrayBuffer()));
+    } catch {
+      throw new ErroImagem(MSG_IMAGEM_ILEGIVEL);
+    }
+    return new File([limpo], "imagem.jpg", { type: "image/jpeg" });
   } finally {
     bitmap.close();
   }
