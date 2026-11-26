@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { AvisoFalha } from "@/app/(app)/adicionar/adicionar";
+import { Adicionar, AvisoFalha } from "@/app/(app)/adicionar/adicionar";
 import { Conversa, FalhaChat } from "@/app/(app)/chat/conversa";
+import { ProvedorFluxo } from "@/app/(app)/fluxo-lancamento";
 import { MENSAGEM_IA_SOMENTE_DEMO } from "@/lib/security/portao-api";
-import { AVISO_IA_DEMO, AvisoIaDemo } from "./ia-demo";
+import { AVISO_IA_DEMO, AVISO_IA_DEMO_IMAGENS, AvisoIaDemo } from "./ia-demo";
 
 vi.mock("@/actions/auth", () => ({ entrarComoDemo: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -15,6 +16,16 @@ describe("aviso de envio à IA da demo", () => {
   it("aparece só na demo", () => {
     expect(renderToStaticMarkup(<AvisoIaDemo demo id="a" />)).toContain(AVISO_IA_DEMO);
     expect(renderToStaticMarkup(<AvisoIaDemo demo={false} id="a" />)).toBe("");
+  });
+
+  it("/adicionar avisa que texto e imagens vão ao Google e pede para não enviar documento real", () => {
+    expect(AVISO_IA_DEMO_IMAGENS).toMatch(/texto e as imagens.*Google \(plano gratuito\).*documento real/);
+    const tela = (demo: boolean) => renderToStaticMarkup(<ProvedorFluxo><Adicionar demo={demo} /></ProvedorFluxo>);
+    const html = tela(true);
+    expect(html).toContain(AVISO_IA_DEMO_IMAGENS);
+    expect(html).toContain('aria-label="Tirar foto da nota ou do comprovante"');
+    expect(html).toContain('capture="environment"');
+    expect(tela(false)).not.toContain(AVISO_IA_DEMO_IMAGENS);
   });
 
   it("o chat mostra o aviso perto do campo só na demo", () => {
