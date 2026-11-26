@@ -5,11 +5,11 @@ import { ErroIa } from "@/lib/ai/erro";
 const DQT = [0xff, 0xdb, 0x00, 0x04, 0x00, 0x01];
 const EXIF = [0xff, 0xe1, 0x00, 0x08, ...Buffer.from("Exif\0\0", "binary")];
 const jpeg = (...meio: number[][]) => new Uint8Array([0xff, 0xd8, ...meio.flat(), 0xaa, 0xbb, 0xcc, 0xdd, 0xff, 0xd9]);
-const imagem = (bytes: Uint8Array) => ({ kind: "imagem" as const, arquivo: new File([bytes], "segredo.jpg", { type: "image/jpeg" }) });
+const imagem = (bytes: Uint8Array<ArrayBuffer>) => ({ kind: "imagem" as const, arquivo: new File([bytes], "segredo.jpg", { type: "image/jpeg" }) });
 
 afterEach(() => vi.restoreAllMocks());
 
-async function recusada(bytes: Uint8Array) {
+async function recusada(bytes: Uint8Array<ArrayBuffer>) {
   const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
   await expect(validarMidia(imagem(bytes))).rejects.toMatchObject({ motivo: "entrada" });
   expect(aviso).toHaveBeenCalledTimes(1);
