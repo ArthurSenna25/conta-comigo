@@ -117,7 +117,11 @@ export function Adicionar({ demo }: { demo: boolean }) {
             rows={3}
             maxLength={limite}
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              // o aviso vale só para o texto recém-colado; qualquer outra edição o encerra
+              if ((e.nativeEvent as InputEvent).inputType !== "insertFromPaste") setColouLongo(false);
+            }}
             onPaste={(e) => {
               const { selectionStart, selectionEnd } = e.currentTarget;
               const livre = limite - (texto.length - (selectionEnd - selectionStart));

@@ -56,7 +56,7 @@ function Painel({ faturado, toast = false }: { faturado: number; toast?: boolean
       </div>
       <ProximoPasso
         tom="ok"
-        selo="20"
+        selo="21"
         titulo="Seu DAS vence em 26 dias"
         subtitulo="O valor e o vencimento ficam no painel."
       />
