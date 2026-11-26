@@ -53,6 +53,7 @@ export default function PaginaPrivacidade() {
           de Uso e da leitura desta política. Você pode registrar lançamentos manualmente sem
           autorizar o envio. Quando o tratamento depende de consentimento, a LGPD permite
           revogá-lo a qualquer momento por um meio gratuito e facilitado (art. 8º, § 5º).
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias.
         </p>
         <p>
           Nesta versão, a integração com a API Gemini, do Google, funciona apenas na conta de
@@ -74,7 +75,7 @@ export default function PaginaPrivacidade() {
       </section>
 
       <section>
-        <h2>Seus direitos e canal de contato</h2>
+        <h2>Seus direitos e como exercê-los</h2>
         <p>
           Você pode confirmar se seus dados pessoais são tratados, pedir acesso e correção, saber
           com quem foram compartilhados, solicitar a eliminação quando cabível e revogar seu
@@ -82,12 +83,16 @@ export default function PaginaPrivacidade() {
           os direitos previstos na LGPD</a>.
         </p>
         <p>
-          Nesta versão, não há funções no app para exportar dados, excluir a conta ou revogar o
-          consentimento.
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias.
         </p>
         <p>
-          <strong className="text-warn">PENDENTE.</strong> A equipe ainda não definiu quem responde
-          pelo tratamento, o canal oficial para receber solicitações nem o prazo de atendimento.
+          Os pedidos são atendidos por Arthur, líder do projeto Conta Comigo.
+        </p>
+        <p>
+          Nesta versão, o app permite excluir cada lançamento. Se o comprovante estiver ligado
+          apenas a esse lançamento, ele também é apagado. Não há funções no app para exportar
+          dados, excluir a conta ou revogar o consentimento: esses pedidos são feitos pelo
+          canal acima.
         </p>
       </section>
 

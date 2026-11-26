@@ -51,6 +51,9 @@ export default function PaginaTermos() {
           são tratados. A autorização para enviar conteúdo ao provedor de IA
           é opcional e específica. Ela não é exigida para registrar um lançamento manual.
         </p>
+        <p>
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias.
+        </p>
       </section>
     </DocumentoLegal>
   );
