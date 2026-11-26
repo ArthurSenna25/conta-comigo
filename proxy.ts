@@ -9,6 +9,10 @@ import { decidirNoProxy } from "@/lib/security/rotas";
  * Não é a autorização: toda página e action valida de novo (docs/08, CVE-2025-29927).
  */
 export async function proxy(request: NextRequest) {
+  if (request.method === "GET" && request.nextUrl.pathname === "/api/saude") {
+    return NextResponse.next();
+  }
+
   // Modo mock (só development/test; em produção com a flag ligada isto lança e a página dá 500).
   if (modoMock()) return NextResponse.next();
 
