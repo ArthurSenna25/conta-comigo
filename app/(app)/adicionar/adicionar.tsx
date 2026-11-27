@@ -1,30 +1,33 @@
 "use client";
 
-import { Camera, Check, Image as ImagemIcone, Mic, PenLine, type LucideIcon } from "lucide-react";
+import { Camera, Check, Image as ImagemIcone, Mic, PenLine, Square, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
 import { BOTAO } from "@/components/botao";
 import { AvisoIaDemo, ehRecusaSomenteDemo, SaidasIaSomenteDemo } from "@/components/demo/ia-demo";
 import { EstadoErro } from "@/components/estado-erro";
-import { IMAGEM_MAX_BYTES } from "@/lib/contracts";
-import { IMAGEM_IA_DEMO_MAX_BYTES, TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
+import { AUDIO_MAX_BYTES, IMAGEM_MAX_BYTES } from "@/lib/contracts";
+import { AUDIO_IA_DEMO_MAX_BYTES, IMAGEM_IA_DEMO_MAX_BYTES, TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
 import { RODAPE_FLUXO, useFluxo } from "@/app/(app)/fluxo-lancamento";
+import { DURACAO_MAX_MS, ErroGravacao, gravarAudio, MSG_GRAVACAO_FALHOU, type Gravacao } from "./gravador";
 import { ErroImagem, MSG_IMAGEM_ILEGIVEL, prepararImagem } from "./imagem";
-import { lerNaIa, podeEnviarTexto, type EntradaIa } from "./leitura";
+import { lerNaIa, podeEnviarTexto, type EntradaIa, type EntradaMidia } from "./leitura";
 
 const MANUAL = "/conferir?modo=manual";
 const TEXTO_MAX = 2000; // IngestRequest
 
-type Falha = { status?: number; mensagem: string };
+/** `semAudio`: o áudio nem chegou a ir (microfone negado ou indisponível, gravação curta): a saída é escrever. */
+type Falha = { status?: number; mensagem: string; semAudio?: boolean };
 type Modo = EntradaIa["kind"];
-/** `imagem` = a imagem já preparada que falhou: "Tentar de novo" reenvia ela, não o texto. */
+/** `midia` = a imagem ou o áudio já pronto que falhou: "Tentar de novo" reenvia ele, não o texto. */
 type Etapa =
-  | { tipo: "escrever"; falha?: Falha; imagem?: File }
+  | { tipo: "escrever"; falha?: Falha; midia?: EntradaMidia }
   | { tipo: "lendo"; modo: Modo }
-  | { tipo: "erro"; codigo: "503" | "429"; imagem?: File };
+  | { tipo: "erro"; codigo: "503" | "429"; midia?: EntradaMidia };
+type Microfone = { tipo: "parado" } | { tipo: "pedindo" } | { tipo: "gravando"; fim: number };
 
-/** /adicionar com texto, foto e print (04 § /adicionar e § Estado Lendo). Áudio entra em outra etapa. */
+/** /adicionar com texto, foto, print e áudio (04 § /adicionar e § Estado Lendo). */
 export function Adicionar({ demo }: { demo: boolean }) {
   const router = useRouter();
   const [, despachar] = useFluxo();
@@ -35,13 +38,32 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const foto = useRef<HTMLInputElement>(null);
   const print = useRef<HTMLInputElement>(null);
   const leitura = useRef<AbortController | null>(null);
+  const gravacao = useRef<Gravacao | null>(null);
+  const montado = useRef(false);
+  const [microfone, setMicrofone] = useState<Microfone>({ tipo: "parado" });
+  const [agora, setAgora] = useState(0);
 
-  // saiu da tela no meio da leitura: a resposta não pode mais navegar por cima do usuário
-  useEffect(() => () => leitura.current?.abort(), []);
+  // saiu da tela: a resposta não pode mais navegar por cima do usuário, e o microfone desliga
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+      leitura.current?.abort();
+      gravacao.current?.cancelar();
+    };
+  }, []);
+
+  // só o relógio da tela; quem para a gravação em 30 s é o gravador
+  useEffect(() => {
+    if (microfone.tipo !== "gravando") return;
+    const id = setInterval(() => setAgora(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [microfone.tipo]);
 
   /** Um envio por vez. `obter` prepara a entrada (a imagem passa pelo canvas) já com a tela "lendo". */
   async function enviar(modo: Modo, obter: () => EntradaIa | Promise<EntradaIa>) {
     if (leitura.current) return;
+    gravacao.current?.cancelar(); // escolheu foto/print ou enviou texto no meio da gravação
     const controle = new AbortController();
     leitura.current = controle;
     setEtapa({ tipo: "lendo", modo });
@@ -56,14 +78,14 @@ export function Adicionar({ demo }: { demo: boolean }) {
       if (controle.signal.aborted) return;
       const r = await lerNaIa(entrada, controle);
       if (!r) return;
-      const imagem = entrada.kind === "imagem" ? entrada.arquivo : undefined;
+      const midia = entrada.kind === "texto" ? undefined : entrada;
       if (r.tipo === "rascunhos") {
         despachar({ tipo: "guardar", rascunhos: r.rascunhos });
         router.push("/conferir");
       } else if (r.tipo === "erro") {
-        setEtapa({ tipo: "erro", codigo: r.codigo, imagem });
+        setEtapa({ tipo: "erro", codigo: r.codigo, midia });
       } else {
-        setEtapa({ tipo: "escrever", falha: { status: r.status, mensagem: r.mensagem }, imagem });
+        setEtapa({ tipo: "escrever", falha: { status: r.status, mensagem: r.mensagem }, midia });
       }
     } finally {
       if (leitura.current === controle) leitura.current = null;
@@ -82,8 +104,36 @@ export function Adicionar({ demo }: { demo: boolean }) {
     if (arquivo) void enviar("imagem", async () => ({ kind: "imagem", arquivo: await prepararImagem(arquivo, limiteImagem) }));
   }
 
-  function tentarDeNovo(imagem?: File) {
-    if (imagem) void enviar("imagem", () => ({ kind: "imagem", arquivo: imagem }));
+  // o áudio vai à IA em memória e é descartado: nunca é gravado
+  const limiteAudio = demo ? Math.min(AUDIO_IA_DEMO_MAX_BYTES, AUDIO_MAX_BYTES) : AUDIO_MAX_BYTES;
+  /** Liga a gravação; tocar de novo para e envia. O gravador para sozinho em 30 s. */
+  async function alternarAudio() {
+    if (microfone.tipo === "gravando") return gravacao.current?.parar();
+    if (microfone.tipo === "pedindo" || leitura.current) return;
+    setEtapa({ tipo: "escrever" });
+    setMicrofone({ tipo: "pedindo" });
+    let arquivo: File | null = null;
+    try {
+      const g = await gravarAudio({ maxBytes: limiteAudio });
+      if (!montado.current) return g.cancelar();
+      gravacao.current = g;
+      const inicio = Date.now();
+      setAgora(inicio);
+      setMicrofone({ tipo: "gravando", fim: inicio + DURACAO_MAX_MS });
+      arquivo = await g.resultado;
+    } catch (e) {
+      const mensagem = e instanceof ErroGravacao ? e.message : MSG_GRAVACAO_FALHOU;
+      if (montado.current) setEtapa({ tipo: "escrever", falha: { mensagem, semAudio: true } });
+    } finally {
+      gravacao.current = null;
+      if (montado.current) setMicrofone({ tipo: "parado" });
+    }
+    const audio = arquivo;
+    if (audio && montado.current) void enviar("audio", () => ({ kind: "audio", arquivo: audio }));
+  }
+
+  function tentarDeNovo(midia?: EntradaMidia) {
+    if (midia) void enviar(midia.kind, () => midia);
     else enviarTexto();
   }
 
@@ -95,15 +145,15 @@ export function Adicionar({ demo }: { demo: boolean }) {
 
   if (etapa.tipo === "lendo") return <Lendo modo={etapa.modo} onManual={preencherNaMao} />;
   if (etapa.tipo === "erro") {
-    const { imagem } = etapa;
+    const { midia } = etapa;
     return (
       <main className="mx-auto w-full max-w-[480px] px-5 pt-[18px] pb-10">
         {etapa.codigo === "503" ? (
           <EstadoErro
             tipo="503"
             hrefManual={MANUAL}
-            onTentarDeNovo={() => tentarDeNovo(imagem)}
-            garantia={imagem ? "A imagem continua aqui" : "O que você escreveu continua aqui"}
+            onTentarDeNovo={() => tentarDeNovo(midia)}
+            garantia={GARANTIA[midia?.kind ?? "texto"]}
           />
         ) : (
           <EstadoErro tipo="429" hrefManual={MANUAL} />
@@ -115,6 +165,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const liberado = podeEnviarTexto(texto);
   const limite = demo ? TEXTO_IA_DEMO_MAX : TEXTO_MAX;
   const encurtado = colouLongo && texto.length >= limite;
+  const restante = microfone.tipo === "gravando" ? Math.max(0, Math.ceil((microfone.fim - agora) / 1000)) : 0;
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-5 px-5 pt-[18px] pb-6">
@@ -125,7 +176,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
 
         <div className="grid grid-cols-4 gap-2">
           <OpcaoImagem rotulo="Foto" descricao="Tirar foto da nota ou do comprovante" Icone={Camera} entrada={foto} demo={demo} />
-          <OpcaoEmBreve rotulo="Áudio" Icone={Mic} />
+          <OpcaoAudio microfone={microfone} restante={restante} onClick={() => void alternarAudio()} demo={demo} />
           <OpcaoImagem rotulo="Print" descricao="Escolher print ou imagem da galeria" Icone={ImagemIcone} entrada={print} demo={demo} />
           <button type="button" onClick={() => campo.current?.focus()} className={`${OPCAO} text-t1 active:scale-97`}>
             <PenLine aria-hidden="true" size={30} className="text-acc-ink" />
@@ -135,6 +186,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
           <input ref={foto} type="file" accept="image/*" capture="environment" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
           <input ref={print} type="file" accept="image/*" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
         </div>
+        <EstadoGravacao microfone={microfone} restante={restante} />
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="texto-adicionar" className="text-sm font-semibold text-t2">
@@ -165,11 +217,16 @@ export function Adicionar({ demo }: { demo: boolean }) {
               O texto passou do limite e foi encurtado para {limite} caracteres. Confira se o final ficou de fora.
             </p>
           )}
-          <AvisoIaDemo demo={demo} id="aviso-ia-demo" imagens />
+          <AvisoIaDemo demo={demo} id="aviso-ia-demo" midia />
         </div>
 
         {etapa.falha && (
-          <AvisoFalha falha={etapa.falha} onTentar={() => tentarDeNovo(etapa.imagem)} podeTentar={Boolean(etapa.imagem) || liberado} />
+          <AvisoFalha
+            falha={etapa.falha}
+            onTentar={() => tentarDeNovo(etapa.midia)}
+            podeTentar={Boolean(etapa.midia) || liberado}
+            onEscrever={() => campo.current?.focus()}
+          />
         )}
 
         <p className="flex items-start gap-3 rounded-2xl border border-line bg-card-solid px-4 py-3 text-[15px] text-t2 text-pretty">
@@ -227,21 +284,67 @@ function OpcaoImagem({ rotulo, descricao, Icone, entrada, demo }: {
   );
 }
 
-/** Áudio: desligado nesta etapa (sem lógica), com o mesmo selo da tab bar. */
-function OpcaoEmBreve({ rotulo, Icone }: { rotulo: string; Icone: LucideIcon }) {
+const GARANTIA: Record<Modo, string> = {
+  texto: "O que você escreveu continua aqui",
+  imagem: "A imagem continua aqui",
+  audio: "O áudio continua aqui",
+};
+
+const relogio = (segundos: number) => `0:${String(segundos).padStart(2, "0")}`;
+
+/** Áudio: liga e desliga a gravação. Gravando, vira "Parar" com o tempo que falta. */
+function OpcaoAudio({ microfone, restante, onClick, demo }: {
+  microfone: Microfone;
+  restante: number;
+  onClick: () => void;
+  demo: boolean;
+}) {
+  const gravando = microfone.tipo === "gravando";
   return (
-    <button type="button" disabled className={`${OPCAO} cursor-not-allowed text-t3`}>
-      <Icone aria-hidden="true" size={30} className="opacity-60" />
-      <span className="opacity-60">{rotulo}</span>
-      <span className="absolute -top-2.5 rounded-full border border-line-strong bg-s3 px-1.5 text-[11px] leading-4 font-bold whitespace-nowrap text-t2">
-        <span className="sr-only">, </span>em breve
-      </span>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={microfone.tipo === "pedindo"}
+      aria-label={gravando ? "Parar a gravação e enviar" : "Gravar áudio de até 30 segundos"}
+      aria-describedby={demo ? "aviso-ia-demo" : undefined}
+      className={`${OPCAO} text-t1 active:scale-97 disabled:text-t3 ${gravando ? "border-err" : ""}`}
+      style={gravando ? { background: "color-mix(in oklch, var(--err) 12%, var(--s1))" } : undefined}
+    >
+      {gravando ? (
+        <Square aria-hidden="true" size={26} fill="currentColor" className="text-err" />
+      ) : (
+        <Mic aria-hidden="true" size={30} className="text-acc-ink" />
+      )}
+      {gravando ? "Parar" : "Áudio"}
+      {gravando && <span aria-hidden="true" className="num text-[13px] leading-none text-t2">{relogio(restante)}</span>}
     </button>
   );
 }
 
+/** Estado da gravação, anunciado ao leitor de tela. O texto é fixo: o relógio não é lido a cada segundo. */
+function EstadoGravacao({ microfone, restante }: { microfone: Microfone; restante: number }) {
+  const gravando = microfone.tipo === "gravando";
+  return (
+    <p role="status" className={microfone.tipo === "parado" ? "sr-only" : "-mt-2 flex items-center gap-2 text-[15px] text-t2 text-pretty"}>
+      {microfone.tipo === "pedindo" && "Pedindo acesso ao microfone…"}
+      {gravando && (
+        <>
+          <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-err motion-safe:animate-pulse" />
+          <span>Gravando, até 30 segundos. Fale o valor e o que foi, e toque em Parar.</span>
+          <span aria-hidden="true" className="num ml-auto font-semibold text-t1">{relogio(restante)}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
 /** Falha que não é 429/503: mensagem da rota e o caminho que resolve. "Preencher na mão" fica no rodapé. */
-export function AvisoFalha({ falha, onTentar, podeTentar }: { falha: Falha; onTentar: () => void; podeTentar: boolean }) {
+export function AvisoFalha({ falha, onTentar, podeTentar, onEscrever }: {
+  falha: Falha;
+  onTentar: () => void;
+  podeTentar: boolean;
+  onEscrever?: () => void;
+}) {
   return (
     <div
       id="falha-adicionar"
@@ -252,6 +355,10 @@ export function AvisoFalha({ falha, onTentar, podeTentar }: { falha: Falha; onTe
       <p className="text-[15px] font-semibold text-t1 text-pretty">{falha.mensagem}</p>
       {ehRecusaSomenteDemo(falha) ? (
         <SaidasIaSomenteDemo hrefManual={MANUAL} />
+      ) : falha.semAudio ? (
+        <button type="button" onClick={onEscrever} className={`${BOTAO.fantasma} self-start`}>
+          Escrever
+        </button>
       ) : falha.status === 401 ? (
         <Link href="/entrar?next=%2Fadicionar" className={`${BOTAO.fantasma} self-start`}>
           Entrar novamente
@@ -272,13 +379,19 @@ export function AvisoFalha({ falha, onTentar, podeTentar }: { falha: Falha; onTe
   );
 }
 
+const LENDO: Record<Modo, string> = {
+  texto: "Lendo o que você escreveu…",
+  imagem: "Lendo a sua imagem…",
+  audio: "Ouvindo o seu áudio…",
+};
+
 /** Estado Lendo (04): o tempo é o real da resposta, sem atraso simulado. */
 function Lendo({ modo, onManual }: { modo: Modo; onManual: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-6 px-5 pt-[18px] pb-10" aria-busy="true">
       <header role="status" className="flex flex-col gap-2">
         <h1 className="num text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em]">
-          {modo === "imagem" ? "Lendo a sua imagem…" : "Lendo o que você escreveu…"}
+          {LENDO[modo]}
         </h1>
         <p className="text-base text-t2">Isso leva poucos segundos. Nada foi salvo ainda.</p>
       </header>
