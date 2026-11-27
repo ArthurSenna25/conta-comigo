@@ -22,6 +22,17 @@ describe("lerNaIa: envio da tela com fetch simulado", () => {
     expect(fd.get("arquivo")).toBeInstanceOf(File);
   });
 
+  it("áudio: exatamente kind=audio e arquivo (o File gravado, com o tipo dele)", async () => {
+    const f = responde(200, mockIngest);
+    vi.stubGlobal("fetch", f);
+    const arquivo = new File([new Uint8Array(32)], "audio", { type: "audio/mp4" });
+    await lerNaIa({ kind: "audio", arquivo }, new AbortController());
+    const fd = enviado(f);
+    expect(Array.from(fd.keys())).toEqual(["kind", "arquivo"]);
+    expect(fd.get("kind")).toBe("audio");
+    expect((fd.get("arquivo") as File).type).toBe("audio/mp4");
+  });
+
   it("texto: kind=texto e o texto aparado", async () => {
     const f = responde(200, mockIngest);
     vi.stubGlobal("fetch", f);
