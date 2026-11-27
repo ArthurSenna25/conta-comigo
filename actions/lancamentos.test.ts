@@ -13,8 +13,10 @@ const m = vi.hoisted(() => ({
   contarLancamentosDoDocumento: vi.fn(),
   enviarDocumento: vi.fn(),
   removerDocumento: vi.fn(),
+  revalidatePath: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("./sessao", () => ({ exigirAcesso: m.exigirAcesso }));
 vi.mock("@/lib/db/cliente-servidor", () => ({ criarClienteServidor: async () => ({}) }));
 vi.mock("@/lib/db/lancamento", () => ({
@@ -209,5 +211,41 @@ describe("excluir", () => {
     m.contarLancamentosDoDocumento.mockResolvedValue(0);
     m.removerDocumento.mockRejectedValue(new Error("falha ao remover documento (500)"));
     expect((await excluir(ID)).ok).toBe(true);
+  });
+});
+
+describe("revalidação do painel e da lista (voltar não pode mostrar número velho)", () => {
+  const telas = () => m.revalidatePath.mock.calls.map(([caminho]) => caminho);
+
+  it("confirmar, editar e excluir com sucesso revalidam /painel e /lancamentos", async () => {
+    expect((await confirmarLancamento(form([item]))).ok).toBe(true);
+    expect(telas()).toEqual(["/painel", "/lancamentos"]);
+
+    m.revalidatePath.mockClear();
+    m.editarLancamento.mockResolvedValue({ ...mockLancamentos[0], id: ID });
+    expect((await editar({ id: ID, lancamento: item })).ok).toBe(true);
+    expect(telas()).toEqual(["/painel", "/lancamentos"]);
+
+    m.revalidatePath.mockClear();
+    m.excluirLancamento.mockResolvedValue({ documentoId: null });
+    expect((await excluir(ID)).ok).toBe(true);
+    expect(telas()).toEqual(["/painel", "/lancamentos"]);
+  });
+
+  it("nada gravado (falha, não encontrado, data futura): não revalida", async () => {
+    m.criarLancamentos.mockRejectedValue(new Error("falha ao criar lançamento (500)"));
+    expect((await confirmarLancamento(form([item]))).ok).toBe(false);
+    m.editarLancamento.mockResolvedValue(null);
+    expect((await editar({ id: ID, lancamento: item })).ok).toBe(false);
+    m.excluirLancamento.mockResolvedValue(null);
+    expect((await excluir(ID)).ok).toBe(false);
+    expect(telas()).toEqual([]);
+  });
+
+  it("revalidação que lança depois de gravar NÃO apaga o comprovante do lote já salvo", async () => {
+    m.enviarDocumento.mockResolvedValue({ id: DOC });
+    m.revalidatePath.mockImplementationOnce(() => { throw new Error("falha interna de cache"); });
+    await expect(confirmarLancamento(form([item], new File([PNG], "n.png", { type: "image/png" })))).rejects.toThrow();
+    expect(m.removerDocumento).not.toHaveBeenCalled();
   });
 });
