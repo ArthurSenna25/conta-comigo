@@ -18,5 +18,5 @@ export const PASSOS_GUIA: readonly PassoGuia[] = [
   { texto: "Adicione um lançamento por texto, foto, print ou áudio.", href: "/adicionar" },
   { texto: "Confira o rascunho da IA e confirme. A IA só sugere; quem confirma é você." },
   { texto: "Veja o DAS do mês e os alertas, logo abaixo no painel." },
-  { texto: "Pergunte no chat. A resposta mostra a fonte legal.", href: "/chat" },
+  { texto: "Pergunte no chat. Quando há uma fonte legal, ela aparece na resposta.", href: "/chat" },
 ];
