@@ -186,7 +186,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
           <input ref={foto} type="file" accept="image/*" capture="environment" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
           <input ref={print} type="file" accept="image/*" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
         </div>
-        <EstadoGravacao microfone={microfone} restante={restante} />
+        <EstadoGravacao microfone={microfone} />
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="texto-adicionar" className="text-sm font-semibold text-t2">
@@ -307,8 +307,8 @@ function OpcaoAudio({ microfone, restante, onClick, demo }: {
       disabled={microfone.tipo === "pedindo"}
       aria-label={gravando ? "Parar a gravação e enviar" : "Gravar áudio de até 30 segundos"}
       aria-describedby={demo ? "aviso-ia-demo" : undefined}
-      className={`${OPCAO} text-t1 active:scale-97 disabled:text-t3 ${gravando ? "border-err" : ""}`}
-      style={gravando ? { background: "color-mix(in oklch, var(--err) 12%, var(--s1))" } : undefined}
+      className={`${OPCAO} text-t1 active:scale-97 disabled:text-t3`}
+      style={gravando ? { background: "color-mix(in oklch, var(--err) 12%, var(--s1))", borderColor: "var(--err)" } : undefined}
     >
       {gravando ? (
         <Square aria-hidden="true" size={26} fill="currentColor" className="text-err" />
@@ -322,7 +322,7 @@ function OpcaoAudio({ microfone, restante, onClick, demo }: {
 }
 
 /** Estado da gravação, anunciado ao leitor de tela. O texto é fixo: o relógio não é lido a cada segundo. */
-function EstadoGravacao({ microfone, restante }: { microfone: Microfone; restante: number }) {
+function EstadoGravacao({ microfone }: { microfone: Microfone }) {
   const gravando = microfone.tipo === "gravando";
   return (
     <p role="status" className={microfone.tipo === "parado" ? "sr-only" : "-mt-2 flex items-center gap-2 text-[15px] text-t2 text-pretty"}>
@@ -331,7 +331,6 @@ function EstadoGravacao({ microfone, restante }: { microfone: Microfone; restant
         <>
           <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-err motion-safe:animate-pulse" />
           <span>Gravando, até 30 segundos. Fale o valor e o que foi, e toque em Parar.</span>
-          <span aria-hidden="true" className="num ml-auto font-semibold text-t1">{relogio(restante)}</span>
         </>
       )}
     </p>
