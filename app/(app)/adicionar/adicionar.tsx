@@ -10,7 +10,7 @@ import { EstadoErro } from "@/components/estado-erro";
 import { AUDIO_MAX_BYTES, IMAGEM_MAX_BYTES } from "@/lib/contracts";
 import { AUDIO_IA_DEMO_MAX_BYTES, IMAGEM_IA_DEMO_MAX_BYTES, TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
 import { RODAPE_FLUXO, useFluxo } from "@/app/(app)/fluxo-lancamento";
-import { DURACAO_MAX_MS, ErroGravacao, gravarAudio, MSG_GRAVACAO_FALHOU, type Gravacao } from "./gravador";
+import { DURACAO_MAX_MS, ErroGravacao, gravarAudio, MSG_GRAVACAO_FALHOU, MSG_SAIU_DO_APP, vigiarSegundoPlano, type Gravacao } from "./gravador";
 import { ErroImagem, MSG_IMAGEM_ILEGIVEL, prepararImagem } from "./imagem";
 import { lerNaIa, podeEnviarTexto, type EntradaIa, type EntradaMidia } from "./leitura";
 
@@ -22,7 +22,7 @@ type Falha = { status?: number; mensagem: string; semAudio?: boolean };
 type Modo = EntradaIa["kind"];
 /** `midia` = a imagem ou o áudio já pronto que falhou: "Tentar de novo" reenvia ele, não o texto. */
 type Etapa =
-  | { tipo: "escrever"; falha?: Falha; midia?: EntradaMidia }
+  | { tipo: "escrever"; falha?: Falha; midia?: EntradaMidia; aviso?: string }
   | { tipo: "lendo"; modo: Modo }
   | { tipo: "erro"; codigo: "503" | "429"; midia?: EntradaMidia };
 type Microfone = { tipo: "parado" } | { tipo: "pedindo" } | { tipo: "gravando"; inicio: number };
@@ -41,6 +41,8 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const gravacao = useRef<Gravacao | null>(null);
   /** Pedido do microfone ainda sem resposta: abortado por foto, print, texto ou saída da tela. */
   const pedidoMic = useRef<AbortController | null>(null);
+  /** Ouvintes de segundo plano da gravação em curso (pedido pendente ou gravando). */
+  const vigia = useRef<(() => void) | null>(null);
   const montado = useRef(false);
   const [microfone, setMicrofone] = useState<Microfone>({ tipo: "parado" });
   const [agora, setAgora] = useState(0);
@@ -51,6 +53,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
     return () => {
       montado.current = false;
       leitura.current?.abort();
+      vigia.current?.();
       pedidoMic.current?.abort();
       gravacao.current?.cancelar();
     };
@@ -72,6 +75,8 @@ export function Adicionar({ demo }: { demo: boolean }) {
       pedidoMic.current = null;
       setMicrofone({ tipo: "parado" });
     }
+    vigia.current?.();
+    vigia.current = null;
     gravacao.current?.cancelar();
     const controle = new AbortController();
     leitura.current = controle;
@@ -122,6 +127,17 @@ export function Adicionar({ demo }: { demo: boolean }) {
     setMicrofone({ tipo: "pedindo" });
     const pedido = new AbortController();
     pedidoMic.current = pedido;
+    // home, outro app, tela bloqueada: descarta (nada vai à IA) e solta o microfone; o iPhone seguia gravando
+    const limparVigia = vigiarSegundoPlano(document, window, () => {
+      limparVigia();
+      pedido.abort();
+      if (pedidoMic.current === pedido) pedidoMic.current = null;
+      gravacao.current?.cancelar();
+      gravacao.current = null;
+      setMicrofone({ tipo: "parado" });
+      setEtapa({ tipo: "escrever", aviso: MSG_SAIU_DO_APP });
+    });
+    vigia.current = limparVigia;
     let arquivo: File | null = null;
     try {
       const g = await gravarAudio({ maxBytes: limiteAudio, signal: pedido.signal });
@@ -137,6 +153,8 @@ export function Adicionar({ demo }: { demo: boolean }) {
       const mensagem = e instanceof ErroGravacao ? e.message : MSG_GRAVACAO_FALHOU;
       if (montado.current) setEtapa({ tipo: "escrever", falha: { mensagem, semAudio: true } });
     } finally {
+      limparVigia();
+      if (vigia.current === limparVigia) vigia.current = null;
       if (pedidoMic.current === pedido) pedidoMic.current = null;
       if (!pedido.signal.aborted) {
         gravacao.current = null;
@@ -242,6 +260,12 @@ export function Adicionar({ demo }: { demo: boolean }) {
           )}
           <AvisoIaDemo demo={demo} id="aviso-ia-demo" midia />
         </div>
+
+        {etapa.aviso && (
+          <p role="status" className="rounded-2xl border border-line bg-card-solid px-4 py-3 text-[15px] text-t2 text-pretty">
+            {etapa.aviso}
+          </p>
+        )}
 
         {etapa.falha && (
           <AvisoFalha

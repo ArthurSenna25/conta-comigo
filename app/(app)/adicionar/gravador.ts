@@ -118,3 +118,26 @@ export async function gravarAudio({ maxBytes, maxMs = DURACAO_MAX_MS, signal }: 
     resultado,
   };
 }
+
+export const MSG_SAIU_DO_APP = "Gravação cancelada porque você saiu do app.";
+
+/**
+ * Chama `aoEsconder` quando a página vai para segundo plano (home, troca de app, tela bloqueada: `visibilitychange`
+ * com `hidden`) ou é descarregada/guardada no bfcache (`pagehide`). Sem isso o iPhone segue gravando em segundo plano.
+ * Devolve a limpeza que remove os dois ouvintes.
+ */
+export function vigiarSegundoPlano(
+  alvoDoc: EventTarget & { readonly visibilityState: DocumentVisibilityState },
+  alvoJanela: EventTarget,
+  aoEsconder: () => void,
+): () => void {
+  const aoMudar = () => {
+    if (alvoDoc.visibilityState === "hidden") aoEsconder();
+  };
+  alvoDoc.addEventListener("visibilitychange", aoMudar);
+  alvoJanela.addEventListener("pagehide", aoEsconder);
+  return () => {
+    alvoDoc.removeEventListener("visibilitychange", aoMudar);
+    alvoJanela.removeEventListener("pagehide", aoEsconder);
+  };
+}

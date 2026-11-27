@@ -9,6 +9,7 @@ import {
   MSG_GRAVACAO_FALHOU,
   MSG_MIC_INDISPONIVEL,
   MSG_MIC_NEGADO,
+  vigiarSegundoPlano,
 } from "./gravador";
 import { lerNaIa } from "./leitura";
 import { mockIngest } from "@/lib/contracts/mocks";
@@ -227,5 +228,74 @@ describe("fluxo da tela de gravação (fetch simulado, sem Gemini)", () => {
     const fd = f.mock.calls[0][1]?.body as FormData;
     expect(fd.get("kind")).toBe("audio");
     expect((fd.get("arquivo") as File).type).toBe("audio/webm");
+  });
+});
+
+/** Saída para segundo plano (defeito do iPhone: o microfone seguia aceso). EventTarget de verdade, sem DOM. */
+describe("vigiarSegundoPlano", () => {
+  const alvos = () => {
+    const doc = Object.assign(new EventTarget(), { visibilityState: "visible" as DocumentVisibilityState });
+    const janela = new EventTarget();
+    const esconder = () => {
+      doc.visibilityState = "hidden";
+      doc.dispatchEvent(new Event("visibilitychange"));
+    };
+    return { doc, janela, esconder };
+  };
+
+  it("visibilitychange com hidden: cancela a gravação, libera o microfone, nada vai à IA", async () => {
+    const f = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", f);
+    const { doc, janela, esconder } = alvos();
+    const g = await gravarAudio({ maxBytes: 1_000_000 });
+    vi.advanceTimersByTime(5_000);
+    vigiarSegundoPlano(doc, janela, () => g.cancelar());
+    esconder();
+    expect(microfoneLiberado()).toBe(true);
+    expect(await g.resultado).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("pagehide (inclui bfcache): idem", async () => {
+    const { doc, janela } = alvos();
+    const g = await gravarAudio({ maxBytes: 1_000_000 });
+    vigiarSegundoPlano(doc, janela, () => g.cancelar());
+    janela.dispatchEvent(new Event("pagehide"));
+    expect(microfoneLiberado()).toBe(true);
+    expect(await g.resultado).toBeNull();
+  });
+
+  it("visibilitychange com visible: não cancela", () => {
+    const { doc, janela } = alvos();
+    const aoEsconder = vi.fn();
+    vigiarSegundoPlano(doc, janela, aoEsconder);
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(aoEsconder).not.toHaveBeenCalled();
+  });
+
+  it("depois da limpeza, os eventos não fazem nada", () => {
+    const { doc, janela, esconder } = alvos();
+    const aoEsconder = vi.fn();
+    vigiarSegundoPlano(doc, janela, aoEsconder)();
+    esconder();
+    janela.dispatchEvent(new Event("pagehide"));
+    expect(aoEsconder).not.toHaveBeenCalled();
+  });
+
+  it("pedido do microfone pendente: esconder aborta e a permissão tardia só para as faixas", async () => {
+    let liberarPermissao!: () => void;
+    getUserMedia.mockImplementation(
+      () => new Promise((resolver) => { liberarPermissao = () => resolver({ getTracks: () => faixas }); }),
+    );
+    const { doc, janela, esconder } = alvos();
+    const pedido = new AbortController();
+    const desfecho = gravarAudio({ maxBytes: 1_000_000, signal: pedido.signal }).catch((e: unknown) => e);
+    vigiarSegundoPlano(doc, janela, () => pedido.abort());
+    esconder();
+    liberarPermissao();
+    const erro = await desfecho;
+    expect((erro as DOMException).name).toBe("AbortError");
+    expect(microfoneLiberado()).toBe(true);
+    expect(RecorderFalso.ultimo).toBeUndefined();
   });
 });
