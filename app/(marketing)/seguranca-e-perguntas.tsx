@@ -64,7 +64,7 @@ const PERGUNTAS = [
     "A IA calcula meu imposto?",
     "Não. A IA só lê o que você manda e monta um rascunho. Limite e DAS são calculados pelo código do app, com regras fixas.",
   ],
-  ["Algo é salvo sem eu ver?", "Nenhum lançamento é salvo sem sua confirmação. Antes disso você pode descartar o rascunho, e depois confere tudo em Lançamentos. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho. O áudio não é gravado."],
+  ["Algo é salvo sem eu ver?", "Nenhum lançamento é salvo sem sua confirmação. Antes disso você pode descartar o rascunho, e depois confere tudo em Lançamentos. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho. O áudio não é gravado e, na demonstração, a imagem enviada à IA não é guardada."],
   ["Posso apagar meus dados?", "O pedido de exclusão de dados é tratado conforme a LGPD. Ainda não há botão de exclusão no app."],
   [
     "Substitui meu contador?",
