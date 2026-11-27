@@ -4,7 +4,7 @@ const PASSOS: { kicker: string; titulo: string; texto: string; tela: TelaCelular
   {
     kicker: "1 · Você anota",
     titulo: "Uma frase do seu jeito. Pronto.",
-    texto: "“Recebi 350 da escova da Maria.” Foto, áudio e print chegam em breve.",
+    texto: "“Recebi 350 da escova da Maria.” Pode ser texto, foto, print ou áudio.",
     tela: "adicionar",
   },
   {
