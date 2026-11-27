@@ -15,6 +15,7 @@ import { ProximoPasso } from "@/components/proximo-passo";
 import { ValorMoeda } from "@/components/valor-moeda";
 import { type DashboardResponse, hojeBrasil, type Severidade } from "@/lib/contracts";
 import { AvisoFluxo } from "./aviso-fluxo";
+import { GuiaDemo } from "./guia-demo";
 import { diasAte, escolherProximoPasso, painelSemTabelaDoDas } from "./painel";
 
 export const metadata: Metadata = { title: "Painel · Conta Comigo" };
@@ -66,6 +67,7 @@ function Conteudo({ dados, hoje, demo }: { dados: DashboardResponse; hoje: strin
 
   return (
     <>
+      <GuiaDemo demo={demo} />
       <Heroi limite={limiteMei} ano={hoje.slice(0, 4)} vazio={vazio} demo={demo} />
       {urgentes.length > 0 && <Alertas alertas={urgentes} />}
       <ProximoPasso {...passo} />
@@ -80,8 +82,9 @@ function Heroi({ limite, ano, vazio, demo }: { limite: DashboardResponse["limite
   const nivel = nivelDoFio(limite.faixa);
   return (
     <section
+      id="limite"
       aria-labelledby="titulo-heroi"
-      className="flex flex-col gap-4 rounded-[26px] border border-line-strong bg-panel p-5 shadow-[var(--shadow-panel)] backdrop-blur-[18px]"
+      className="flex scroll-mt-12 flex-col gap-4 rounded-[26px] border border-line-strong bg-panel p-5 shadow-[var(--shadow-panel)] backdrop-blur-[18px]"
     >
       <div className="flex items-center gap-2">
         <h2 id="titulo-heroi" className="text-sm font-semibold text-t3">
