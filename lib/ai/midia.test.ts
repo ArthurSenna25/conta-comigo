@@ -29,16 +29,20 @@ describe("validarMidia: diagnóstico seguro quando recusa", () => {
     const { linha, log } = await recusada(bytes);
     expect(log).toEqual({
       evento: "midia_invalida", kind: "imagem", mime: "image/jpeg", bytes: bytes.length,
-      inicioHex: "ffd8ffe10008457869660000", fimHex: "ffd9", temExif: true, verificacao: "exif",
+      temExif: true, verificacao: "exif",
     });
     expect(linha).not.toContain("segredo");
-    expect(linha).not.toContain("aabbccdd"); // nada além dos 12 primeiros e 2 últimos bytes
+    // nenhum byte do arquivo, em hex ou texto, aparece no log
+    expect(linha).not.toContain("ffd8");
+    expect(linha).not.toContain("45786966");
+    expect(Buffer.from(bytes).toString("hex").match(/.{4}/g)!.some((p) => linha.includes(p))).toBe(false);
   });
 
-  it("os 12 primeiros bytes vão em hex, nunca mais", async () => {
-    const { log } = await recusada(jpeg([0xff, 0xe2, 0x00, 0x10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], DQT).slice(0, -1));
-    expect(log.inicioHex).toBe("ffd8ffe20010010203040506");
-    expect(log.fimHex).toBe("ddff");
+  it("recusa por fim de arquivo ausente, sem expor bytes", async () => {
+    const { log, linha } = await recusada(jpeg([0xff, 0xe2, 0x00, 0x10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], DQT).slice(0, -1));
+    expect(log).not.toHaveProperty("inicioHex");
+    expect(log).not.toHaveProperty("fimHex");
+    expect(linha).not.toContain("0102030405");
     expect(log.verificacao).toBe("fim");
     expect(log.temExif).toBe(false);
   });

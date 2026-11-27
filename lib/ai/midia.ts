@@ -78,10 +78,9 @@ export async function validarMidia(entrada: IngestRequest): Promise<void> {
   const bytes = Buffer.from(await entrada.arquivo.arrayBuffer());
   const verificacao = falhaMidia(mime, bytes);
   if (!verificacao) return;
-  // Diagnóstico sem conteúdo: só tamanho, 12 bytes de cabeçalho e 2 do fim. Nunca nome nem outros bytes.
+  // Diagnóstico sem conteúdo: só metadados. Nunca nome nem bytes do arquivo.
   console.warn(JSON.stringify({
     evento: "midia_invalida", kind: entrada.kind, mime, bytes: bytes.length,
-    inicioHex: bytes.subarray(0, 12).toString("hex"), fimHex: bytes.subarray(-2).toString("hex"),
     temExif: temExif(bytes), verificacao,
   }));
   throw new ErroIa("entrada");
