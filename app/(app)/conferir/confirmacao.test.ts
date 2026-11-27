@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mockLancamentos } from "@/lib/contracts/mocks";
-import { avisoDoDescarte, criarTrava, desfechoDaConfirmacao } from "./confirmacao";
+import { avisoDoDescarte, avisoDoSalvo, criarTrava, desfechoDaConfirmacao } from "./confirmacao";
 
 const falha = (codigo: "invalido" | "interno" | "nao_autenticado", mensagem = "msg") => ({ ok: false as const, erro: { codigo, mensagem } });
 
@@ -45,5 +45,18 @@ describe("avisoDoDescarte", () => {
   it("confirmação ambígua nunca diz 'Nada foi salvo', em IA ou manual", () => {
     expect(avisoDoDescarte(false, true)).toEqual(INCERTO);
     expect(avisoDoDescarte(true, true)).toEqual(INCERTO);
+  });
+});
+
+describe("avisoDoSalvo", () => {
+  const d = { tipo: "despesa" as const };
+  const r = { tipo: "receita" as const };
+  it("lote só de despesas lembra que não contam no limite", () => {
+    expect(avisoDoSalvo([d])).toEqual({ titulo: "Lançamento salvo", sub: "Despesas não contam no limite do MEI." });
+    expect(avisoDoSalvo([d, d]).sub).toBe("Despesas não contam no limite do MEI.");
+  });
+  it("com receita no lote não mostra a linha", () => {
+    expect(avisoDoSalvo([r])).toEqual({ titulo: "Lançamento salvo" });
+    expect(avisoDoSalvo([d, r])).toEqual({ titulo: "2 lançamentos salvos" });
   });
 });

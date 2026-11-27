@@ -8,7 +8,7 @@ import { confirmarLancamento } from "@/actions/lancamentos";
 import { BOTAO } from "@/components/botao";
 import { ROTULO_CATEGORIA } from "@/components/categoria";
 import { centavosDoTextoColado, formatarSemSimbolo } from "@/components/moeda";
-import { avisoDoDescarte, criarTrava, desfechoDaConfirmacao, MSG_AMBIGUA, MSG_TENTAR_DE_NOVO } from "./confirmacao";
+import { avisoDoDescarte, avisoDoSalvo, criarTrava, desfechoDaConfirmacao, MSG_AMBIGUA, MSG_TENTAR_DE_NOVO } from "./confirmacao";
 import { RODAPE_FLUXO, useFluxo } from "@/app/(app)/fluxo-lancamento";
 import {
   centavosDigitados,
@@ -119,8 +119,7 @@ export function Conferir({ manual, hoje }: ConferirProps) {
       }
       if (desfecho.tipo === "salvo") {
         // a trava não solta: a tela está saindo e um segundo toque não pode regravar
-        const n = desfecho.quantidade;
-        despachar({ tipo: "concluir", aviso: { titulo: n > 1 ? `${n} lançamentos salvos` : "Lançamento salvo" } });
+        despachar({ tipo: "concluir", aviso: avisoDoSalvo(lancamentos) });
         router.push("/painel");
         return;
       }
