@@ -5,7 +5,7 @@ const PAPEIS = [
   {
     quem: "A IA",
     cor: "var(--acc-ink)",
-    oQue: "Lê o texto, a foto, o print ou o áudio (até 30 s) que você manda e sugere valor, data, tipo e categoria. Se ficar em dúvida, avisa. Na demonstração, a imagem enviada à IA não é guardada.",
+    oQue: "Lê o texto, a foto, o print ou o áudio (até 30 s) que você manda e sugere valor, data, tipo e categoria. Se ficar em dúvida, avisa. Na demonstração, a imagem enviada à IA não é armazenada pelo aplicativo.",
   },
   {
     quem: "O código",
