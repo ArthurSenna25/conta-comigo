@@ -4,7 +4,8 @@ import { ErroIa } from "@/lib/ai/erro";
 import { POST } from "@/app/api/ingest/route";
 import { criarProcessarIngestao } from "@/app/api/ingest/processar";
 import {
-  IMAGEM_IA_DEMO_MAX_BYTES, MENSAGEM_IA_DEMO_IMAGEM_GRANDE, MENSAGEM_IA_DEMO_SEM_AUDIO, MENSAGEM_IA_DEMO_TEXTO_LONGO, TEXTO_IA_DEMO_MAX,
+  AUDIO_IA_DEMO_MAX_BYTES, IMAGEM_IA_DEMO_MAX_BYTES, MENSAGEM_IA_DEMO_AUDIO_GRANDE, MENSAGEM_IA_DEMO_IMAGEM_GRANDE, MENSAGEM_IA_DEMO_TEXTO_LONGO,
+  TEXTO_IA_DEMO_MAX,
 } from "@/lib/security/demo";
 import { MENSAGEM_IA_SOMENTE_DEMO, respostaErro } from "@/lib/security/portao-api";
 
@@ -188,7 +189,7 @@ describe("/api/ingest com a reserva atômica de chamadas (reservar_uso_ia)", () 
   });
 
   it.each([
-    ["áudio", "audio", "audio/wav", 64, MENSAGEM_IA_DEMO_SEM_AUDIO],
+    ["áudio acima do teto da demo", "audio", "audio/webm", AUDIO_IA_DEMO_MAX_BYTES + 1, MENSAGEM_IA_DEMO_AUDIO_GRANDE],
     ["imagem acima do teto da demo", "imagem", "image/jpeg", IMAGEM_IA_DEMO_MAX_BYTES + 1, MENSAGEM_IA_DEMO_IMAGEM_GRANDE],
   ] as const)("demo com %s: 400 com mensagem fixa, sem provedor nem reserva", async (_nome, kind, mime, tamanho, mensagem) => {
     autorizar.mockResolvedValue(acessoReal(true));
@@ -200,11 +201,14 @@ describe("/api/ingest com a reserva atômica de chamadas (reservar_uso_ia)", () 
     expect(reservarUsoIa).not.toHaveBeenCalled();
   });
 
-  it("demo com imagem pequena segue para a reserva e o provedor", async () => {
+  it.each([
+    ["imagem", "image/jpeg", IMAGEM_IA_DEMO_MAX_BYTES],
+    ["audio", "audio/mp4", AUDIO_IA_DEMO_MAX_BYTES],
+  ] as const)("demo com %s pequeno segue para a reserva e o provedor", async (kind, mime, tamanho) => {
     autorizar.mockResolvedValue(acessoReal(true));
     reservarUsoIa.mockResolvedValue(true);
-    const arquivo = new File([new Uint8Array(IMAGEM_IA_DEMO_MAX_BYTES)], "x", { type: "image/jpeg" });
-    expect((await POST(pedido(formulario("imagem", arquivo)))).status).toBe(200);
+    const arquivo = new File([new Uint8Array(tamanho)], "x", { type: mime });
+    expect((await POST(pedido(formulario(kind, arquivo)))).status).toBe(200);
     expect(provider).toHaveBeenCalledTimes(1);
     expect(reservarUsoIa).toHaveBeenCalledTimes(1);
   });

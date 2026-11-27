@@ -23,7 +23,7 @@ export function criarProcessarIngestao(reservar?: ReservarTentativa) {
     try {
       if (!acesso.mock && !reservar) throw new ErroIa("controle");
       const entrada = await lerEntrada(request);
-      // Demo pública no Free (AMEACAS #22): texto curto ou imagem pequena. Recusa antes do provedor e da reserva.
+      // Demo pública no Free (AMEACAS #22): texto curto, imagem ou áudio pequenos. Recusa antes do provedor e da reserva.
       const recusa = acesso.demo && !acesso.mock ? recusaEntradaIaDemo(entrada) : null;
       if (recusa) throw new ErroIngestao(400, "invalido", recusa);
       const provider = acesso.mock || !reservar
