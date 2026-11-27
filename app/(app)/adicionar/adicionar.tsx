@@ -25,7 +25,7 @@ type Etapa =
   | { tipo: "escrever"; falha?: Falha; midia?: EntradaMidia }
   | { tipo: "lendo"; modo: Modo }
   | { tipo: "erro"; codigo: "503" | "429"; midia?: EntradaMidia };
-type Microfone = { tipo: "parado" } | { tipo: "pedindo" } | { tipo: "gravando"; fim: number };
+type Microfone = { tipo: "parado" } | { tipo: "pedindo" } | { tipo: "gravando"; inicio: number };
 
 /** /adicionar com texto, foto, print e áudio (04 § /adicionar e § Estado Lendo). */
 export function Adicionar({ demo }: { demo: boolean }) {
@@ -106,10 +106,9 @@ export function Adicionar({ demo }: { demo: boolean }) {
 
   // o áudio vai à IA em memória e é descartado: nunca é gravado
   const limiteAudio = demo ? Math.min(AUDIO_IA_DEMO_MAX_BYTES, AUDIO_MAX_BYTES) : AUDIO_MAX_BYTES;
-  /** Liga a gravação; tocar de novo para e envia. O gravador para sozinho em 30 s. */
-  async function alternarAudio() {
-    if (microfone.tipo === "gravando") return gravacao.current?.parar();
-    if (microfone.tipo === "pedindo" || leitura.current) return;
+  /** Liga a gravação; "Parar e enviar" (ou os 30 s do gravador) entrega o arquivo, "Cancelar" descarta. */
+  async function gravar() {
+    if (microfone.tipo !== "parado" || leitura.current) return;
     setEtapa({ tipo: "escrever" });
     setMicrofone({ tipo: "pedindo" });
     let arquivo: File | null = null;
@@ -119,7 +118,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
       gravacao.current = g;
       const inicio = Date.now();
       setAgora(inicio);
-      setMicrofone({ tipo: "gravando", fim: inicio + DURACAO_MAX_MS });
+      setMicrofone({ tipo: "gravando", inicio });
       arquivo = await g.resultado;
     } catch (e) {
       const mensagem = e instanceof ErroGravacao ? e.message : MSG_GRAVACAO_FALHOU;
@@ -143,6 +142,15 @@ export function Adicionar({ demo }: { demo: boolean }) {
     router.push(MANUAL);
   }
 
+  if (microfone.tipo === "gravando") {
+    return (
+      <TelaGravando
+        decorrido={Math.min(DURACAO_MAX_MS, Math.max(0, agora - microfone.inicio))}
+        onCancelar={() => gravacao.current?.cancelar()}
+        onParar={() => gravacao.current?.parar()}
+      />
+    );
+  }
   if (etapa.tipo === "lendo") return <Lendo modo={etapa.modo} onManual={preencherNaMao} />;
   if (etapa.tipo === "erro") {
     const { midia } = etapa;
@@ -165,7 +173,6 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const liberado = podeEnviarTexto(texto);
   const limite = demo ? TEXTO_IA_DEMO_MAX : TEXTO_MAX;
   const encurtado = colouLongo && texto.length >= limite;
-  const restante = microfone.tipo === "gravando" ? Math.max(0, Math.ceil((microfone.fim - agora) / 1000)) : 0;
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-5 px-5 pt-[18px] pb-6">
@@ -176,7 +183,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
 
         <div className="grid grid-cols-4 gap-2">
           <OpcaoImagem rotulo="Foto" descricao="Tirar foto da nota ou do comprovante" Icone={Camera} entrada={foto} demo={demo} />
-          <OpcaoAudio microfone={microfone} restante={restante} onClick={() => void alternarAudio()} demo={demo} />
+          <OpcaoAudio pedindo={microfone.tipo === "pedindo"} onClick={() => void gravar()} demo={demo} />
           <OpcaoImagem rotulo="Print" descricao="Escolher print ou imagem da galeria" Icone={ImagemIcone} entrada={print} demo={demo} />
           <button type="button" onClick={() => campo.current?.focus()} className={`${OPCAO} text-t1 active:scale-97`}>
             <PenLine aria-hidden="true" size={30} className="text-acc-ink" />
@@ -290,50 +297,91 @@ const GARANTIA: Record<Modo, string> = {
   audio: "O áudio continua aqui",
 };
 
-const relogio = (segundos: number) => `0:${String(segundos).padStart(2, "0")}`;
+/** Tempo decorrido em m:ss (a gravação vai até 0:30). */
+export const relogio = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
-/** Áudio: liga e desliga a gravação. Gravando, vira "Parar" com o tempo que falta. */
-function OpcaoAudio({ microfone, restante, onClick, demo }: {
-  microfone: Microfone;
-  restante: number;
-  onClick: () => void;
-  demo: boolean;
-}) {
-  const gravando = microfone.tipo === "gravando";
+/** Áudio: liga a gravação. Gravando, a tela inteira vira TelaGravando. */
+function OpcaoAudio({ pedindo, onClick, demo }: { pedindo: boolean; onClick: () => void; demo: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={microfone.tipo === "pedindo"}
-      aria-label={gravando ? "Parar a gravação e enviar" : "Gravar áudio de até 30 segundos"}
+      disabled={pedindo}
+      aria-label="Gravar áudio de até 30 segundos"
       aria-describedby={demo ? "aviso-ia-demo" : undefined}
       className={`${OPCAO} text-t1 active:scale-97 disabled:text-t3`}
-      style={gravando ? { background: "color-mix(in oklch, var(--err) 12%, var(--s1))", borderColor: "var(--err)" } : undefined}
     >
-      {gravando ? (
-        <Square aria-hidden="true" size={26} fill="currentColor" className="text-err" />
-      ) : (
-        <Mic aria-hidden="true" size={30} className="text-acc-ink" />
-      )}
-      {gravando ? "Parar" : "Áudio"}
-      {gravando && <span aria-hidden="true" className="num text-[13px] leading-none text-t2">{relogio(restante)}</span>}
+      <Mic aria-hidden="true" size={30} className="text-acc-ink" />
+      Áudio
     </button>
   );
 }
 
-/** Estado da gravação, anunciado ao leitor de tela. O texto é fixo: o relógio não é lido a cada segundo. */
+/** Pedindo o microfone: anunciado ao leitor de tela. Gravando, o estado fica na TelaGravando. */
 function EstadoGravacao({ microfone }: { microfone: Microfone }) {
-  const gravando = microfone.tipo === "gravando";
   return (
-    <p role="status" className={microfone.tipo === "parado" ? "sr-only" : "-mt-2 flex items-center gap-2 text-[15px] text-t2 text-pretty"}>
+    <p role="status" className={microfone.tipo === "pedindo" ? "-mt-2 text-[15px] text-t2" : "sr-only"}>
       {microfone.tipo === "pedindo" && "Pedindo acesso ao microfone…"}
-      {gravando && (
-        <>
-          <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-err motion-safe:animate-pulse" />
-          <span>Gravando, até 30 segundos. Fale o valor e o que foi, e toque em Parar.</span>
-        </>
-      )}
     </p>
+  );
+}
+
+/** Alturas das barras (%): sino, as do meio mais altas. */
+const BARRAS = Array.from({ length: 25 }, (_, i) => Math.round(22 + 78 * Math.exp(-(((i - 12) / 6) ** 2))));
+
+/**
+ * Gravando: ponto e "Gravando", tempo decorrido, onda em CSS e Cancelar / Parar e enviar.
+ * O estado anunciado é fixo; o relógio não é lido a cada segundo. Com movimento reduzido, a onda fica parada (globals.css).
+ */
+export function TelaGravando({ decorrido, onCancelar, onParar }: { decorrido: number; onCancelar: () => void; onParar: () => void }) {
+  const parar = useRef<HTMLButtonElement>(null);
+  // o botão Áudio sumiu com a troca de tela: o foco vai para a ação principal
+  useEffect(() => parar.current?.focus(), []);
+  return (
+    <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 pt-[18px] pb-6 text-center">
+        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-err">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-err motion-safe:animate-pulse" />
+          Gravando<span className="sr-only">, até 30 segundos</span>
+        </p>
+        <p className="num text-[56px] leading-none font-extrabold text-t1">{relogio(decorrido)}</p>
+        <div aria-hidden="true" className="flex h-20 items-center gap-1.5">
+          {BARRAS.map((altura, i) => (
+            <span
+              key={i}
+              className="w-1.5 rounded-full bg-acc"
+              style={{
+                height: `${altura}%`,
+                animation: `cc-wave ${0.9 + (i % 4) * 0.15}s ease-in-out ${-(i * 0.07).toFixed(2)}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+        <p className="max-w-[30ch] text-base text-warn text-pretty">
+          Fale o valor, o que foi e de quem. Ex.: “recebi 350 de uma escova progressiva”.
+        </p>
+      </div>
+      <footer className={RODAPE_FLUXO}>
+        <div className="flex gap-3">
+          <button type="button" onClick={onCancelar} aria-label="Cancelar a gravação sem enviar" className={`${BOTAO.secundario} flex-1`}>
+            Cancelar
+          </button>
+          <button
+            ref={parar}
+            type="button"
+            onClick={onParar}
+            aria-label="Parar a gravação e enviar"
+            className={`${BOTAO.primario} flex-1`}
+          >
+            <Square aria-hidden="true" size={16} fill="currentColor" />
+            Parar e enviar
+          </button>
+        </div>
+      </footer>
+    </main>
   );
 }
 

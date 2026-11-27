@@ -10,6 +10,8 @@ import {
   MSG_MIC_INDISPONIVEL,
   MSG_MIC_NEGADO,
 } from "./gravador";
+import { lerNaIa } from "./leitura";
+import { mockIngest } from "@/lib/contracts/mocks";
 
 /** MediaRecorder simulado: entrega `bytes` num único dataavailable ao parar, como sem timeslice. */
 class RecorderFalso {
@@ -53,6 +55,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const microfoneLiberado = () => faixas.every((f) => f.stop.mock.calls.length > 0);
@@ -164,5 +167,38 @@ describe("gravarAudio", () => {
     });
     await expect(gravarAudio({ maxBytes: 1_000_000 })).rejects.toThrow(MSG_MIC_INDISPONIVEL);
     expect(microfoneLiberado()).toBe(true);
+  });
+});
+
+/** O que a tela faz com o resultado: File → lerNaIa(kind=audio); null (Cancelar) → nada vai à IA. */
+describe("fluxo da tela de gravação (fetch simulado, sem Gemini)", () => {
+  const enviarSeHouver = async (resultado: Promise<File | null>) => {
+    const arquivo = await resultado;
+    if (arquivo) await lerNaIa({ kind: "audio", arquivo }, new AbortController());
+  };
+
+  it("Cancelar: libera o microfone, descarta o áudio e não chama a IA", async () => {
+    const f = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", f);
+    const g = await gravarAudio({ maxBytes: 1_000_000 });
+    vi.advanceTimersByTime(6_000);
+    g.cancelar();
+    expect(microfoneLiberado()).toBe(true);
+    await enviarSeHouver(g.resultado);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("Parar e enviar: POST /api/ingest com kind=audio e o arquivo gravado", async () => {
+    const f = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(mockIngest), { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    const g = await gravarAudio({ maxBytes: 1_000_000 });
+    vi.advanceTimersByTime(6_000);
+    g.parar();
+    await enviarSeHouver(g.resultado);
+    expect(microfoneLiberado()).toBe(true);
+    expect(f.mock.calls[0][0]).toBe("/api/ingest");
+    const fd = f.mock.calls[0][1]?.body as FormData;
+    expect(fd.get("kind")).toBe("audio");
+    expect((fd.get("arquivo") as File).type).toBe("audio/webm");
   });
 });
