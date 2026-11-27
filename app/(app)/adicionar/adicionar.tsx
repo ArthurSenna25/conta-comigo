@@ -39,6 +39,8 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const print = useRef<HTMLInputElement>(null);
   const leitura = useRef<AbortController | null>(null);
   const gravacao = useRef<Gravacao | null>(null);
+  /** Pedido do microfone ainda sem resposta: abortado por foto, print, texto ou saída da tela. */
+  const pedidoMic = useRef<AbortController | null>(null);
   const montado = useRef(false);
   const [microfone, setMicrofone] = useState<Microfone>({ tipo: "parado" });
   const [agora, setAgora] = useState(0);
@@ -49,6 +51,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
     return () => {
       montado.current = false;
       leitura.current?.abort();
+      pedidoMic.current?.abort();
       gravacao.current?.cancelar();
     };
   }, []);
@@ -63,7 +66,13 @@ export function Adicionar({ demo }: { demo: boolean }) {
   /** Um envio por vez. `obter` prepara a entrada (a imagem passa pelo canvas) já com a tela "lendo". */
   async function enviar(modo: Modo, obter: () => EntradaIa | Promise<EntradaIa>) {
     if (leitura.current) return;
-    gravacao.current?.cancelar(); // escolheu foto/print ou enviou texto no meio da gravação
+    // escolheu foto/print ou enviou texto com o microfone pedido ou gravando: o áudio desiste
+    if (pedidoMic.current) {
+      pedidoMic.current.abort();
+      pedidoMic.current = null;
+      setMicrofone({ tipo: "parado" });
+    }
+    gravacao.current?.cancelar();
     const controle = new AbortController();
     leitura.current = controle;
     setEtapa({ tipo: "lendo", modo });
@@ -111,21 +120,28 @@ export function Adicionar({ demo }: { demo: boolean }) {
     if (microfone.tipo !== "parado" || leitura.current) return;
     setEtapa({ tipo: "escrever" });
     setMicrofone({ tipo: "pedindo" });
+    const pedido = new AbortController();
+    pedidoMic.current = pedido;
     let arquivo: File | null = null;
     try {
-      const g = await gravarAudio({ maxBytes: limiteAudio });
-      if (!montado.current) return g.cancelar();
+      const g = await gravarAudio({ maxBytes: limiteAudio, signal: pedido.signal });
+      pedidoMic.current = null;
       gravacao.current = g;
       const inicio = Date.now();
       setAgora(inicio);
       setMicrofone({ tipo: "gravando", inicio });
       arquivo = await g.resultado;
     } catch (e) {
+      // abortado: outra leitura (ou a saída da tela) já tomou conta da etapa e do microfone
+      if (pedido.signal.aborted) return;
       const mensagem = e instanceof ErroGravacao ? e.message : MSG_GRAVACAO_FALHOU;
       if (montado.current) setEtapa({ tipo: "escrever", falha: { mensagem, semAudio: true } });
     } finally {
-      gravacao.current = null;
-      if (montado.current) setMicrofone({ tipo: "parado" });
+      if (pedidoMic.current === pedido) pedidoMic.current = null;
+      if (!pedido.signal.aborted) {
+        gravacao.current = null;
+        if (montado.current) setMicrofone({ tipo: "parado" });
+      }
     }
     const audio = arquivo;
     if (audio && montado.current) void enviar("audio", () => ({ kind: "audio", arquivo: audio }));

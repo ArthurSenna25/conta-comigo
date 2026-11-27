@@ -42,12 +42,19 @@ async function pedirMicrofone(): Promise<MediaStream> {
   }
 }
 
-/** Pede o microfone e começa a gravar; para sozinho em `maxMs`. Toda saída (parar, cancelar, erro) libera as faixas. */
-export async function gravarAudio({ maxBytes, maxMs = DURACAO_MAX_MS }: { maxBytes: number; maxMs?: number }): Promise<Gravacao> {
+/**
+ * Pede o microfone e começa a gravar; para sozinho em `maxMs`. Toda saída (parar, cancelar, erro) libera as faixas.
+ * `signal` abortado enquanto a permissão está pendente: ao chegar, as faixas param e nada grava (rejeita com AbortError).
+ */
+export async function gravarAudio({ maxBytes, maxMs = DURACAO_MAX_MS, signal }: { maxBytes: number; maxMs?: number; signal?: AbortSignal }): Promise<Gravacao> {
   const tipo = escolherTipoAudio();
   if (!tipo || typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) throw new ErroGravacao(MSG_MIC_INDISPONIVEL);
   const stream = await pedirMicrofone();
   const liberar = () => stream.getTracks().forEach((t) => t.stop());
+  if (signal?.aborted) {
+    liberar();
+    throw new DOMException("Pedido do microfone cancelado", "AbortError");
+  }
 
   let gravador: MediaRecorder;
   try {

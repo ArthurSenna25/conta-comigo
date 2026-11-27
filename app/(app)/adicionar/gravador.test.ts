@@ -161,6 +161,33 @@ describe("gravarAudio", () => {
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
+  it("permissão chega depois de outra leitura começar: para as faixas, nenhum gravador, etapa intocada", async () => {
+    // Arrange: o navegador segura o pedido do microfone (diálogo de permissão aberto)
+    let liberarPermissao!: () => void;
+    getUserMedia.mockImplementation(
+      () => new Promise((resolver) => { liberarPermissao = () => resolver({ getTracks: () => faixas }); }),
+    );
+    const f = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(mockIngest), { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    const pedido = new AbortController();
+    const gravando = gravarAudio({ maxBytes: 1_000_000, signal: pedido.signal });
+    const desfecho = gravando.catch((e: unknown) => e);
+
+    // Act: antes da permissão, o usuário envia texto (o /adicionar aborta o pedido e começa a leitura)
+    pedido.abort();
+    await lerNaIa({ kind: "texto", texto: "recebi 120 do corte" }, new AbortController());
+    liberarPermissao();
+    const erro = await desfecho;
+
+    // Assert: só a leitura de texto foi à IA; o microfone foi solto e nada gravou
+    expect(f).toHaveBeenCalledTimes(1);
+    expect((f.mock.calls[0][1]?.body as FormData).get("kind")).toBe("texto");
+    expect(erro).toBeInstanceOf(DOMException);
+    expect((erro as DOMException).name).toBe("AbortError");
+    expect(microfoneLiberado()).toBe(true);
+    expect(RecorderFalso.ultimo).toBeUndefined();
+  });
+
   it("start() que lança: indisponível e libera o microfone", async () => {
     vi.spyOn(RecorderFalso.prototype, "start").mockImplementation(() => {
       throw new DOMException("x", "NotSupportedError");
