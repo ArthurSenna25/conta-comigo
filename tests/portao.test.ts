@@ -60,9 +60,12 @@ function problemaDeRota(arquivo: string, fonte: string): string | null {
   if (new RegExp(String.raw`export\s+const\s+${METODO}\b|export\s*\{[^}]*\b${METODO}\b`).test(codigo)) {
     return `${arquivo}: use "export async function METODO", nunca const nem reexport`;
   }
-  const handlers = codigo.match(new RegExp(String.raw`export\s+(?:async\s+)?function\s+${METODO}\b`, "g"))?.length ?? 0;
+  const handlers = [...codigo.matchAll(new RegExp(String.raw`export\s+(?:async\s+)?function\s+(${METODO})\b`, "g"))];
+  if (arquivo === "app/api/saude/route.ts" && handlers.length === 1 && handlers[0][1] === "GET") {
+    return null;
+  }
   const chamadas = codigo.match(/\bexigirAcessoApi\s*\(/g)?.length ?? 0;
-  if (chamadas < Math.max(handlers, 1)) return `${arquivo}: cada handler chama exigirAcessoApi(`;
+  if (chamadas < Math.max(handlers.length, 1)) return `${arquivo}: cada handler chama exigirAcessoApi(`;
   if (/@\/lib\/ai\b/.test(codigo) && !/\bia\s*:\s*true\b/.test(codigo)) {
     return `${arquivo}: rota de IA usa exigirAcessoApi(req, { ia: true })`;
   }
@@ -73,6 +76,16 @@ describe("portão de API em todo route.ts", () => {
   it("cada route.ts passa pelo portão", () => {
     const problemas = rotas().flatMap((arq) => problemaDeRota(arq, readFileSync(arq, "utf8")) ?? []);
     expect(problemas).toEqual([]);
+  });
+
+  it("isenta apenas o GET da rota de saúde", () => {
+    const saude = "app/api/saude/route.ts";
+    const get = "export async function GET() {}";
+    const post = "export async function POST() {}";
+    expect(problemaDeRota(saude, get)).toBeNull();
+    expect(problemaDeRota(saude, post)).not.toBeNull();
+    expect(problemaDeRota(saude, get + "\n" + post)).not.toBeNull();
+    expect(problemaDeRota("app/api/saude/extra/route.ts", get)).not.toBeNull();
   });
 
   it("pega route.ts sem portão e ignora menção em comentário", () => {
