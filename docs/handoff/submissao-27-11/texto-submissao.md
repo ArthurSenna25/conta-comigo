@@ -32,11 +32,9 @@ Pagamentos & finanças. [CONFIRMAR no painel do time]
 
 ### Vídeo
 
-[CONFIRMAR link HTTPS do vídeo final, acessível sem login e com até 3 minutos]
+**Vídeo escolhido para a submissão** — [Apresentação narrada de 2min45s](https://github.com/user-attachments/assets/2f768d67-5569-41b3-a48e-db71c91255e0). Em 28/11, o MP4 abriu sem login e reproduziu até o fim. O vídeo identifica a simulação e a resposta do chat registrada em um teste anterior.
 
-**Apresentação de backup (2min45s).** Com narração sintetizada em português, reúne simulação identificada, painel, revisão manual e exemplo do chat capturado durante os testes.
-
-**Backup curto (33 segundos).** Mostra a simulação, o painel e o preenchimento manual até o cancelamento. Os dois vídeos estão na [conversa do PR de revisão](https://github.com/ArthurSenna25/conta-comigo/pulls?q=is%3Apr+head%3Afeat%2Ffrigeri-materiais-submissao).
+**Reserva** — [Backup legendado de 33 segundos](https://github.com/user-attachments/assets/b839e21e-c4f5-4529-9d21-ab461e37f9da). Mostra a simulação, o painel e o preenchimento manual até o cancelamento. Os dois vídeos também estão na [descrição do PR #55](https://github.com/ArthurSenna25/conta-comigo/pull/55).
 
 ## Conferência antes do envio
 
