@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { RODAPE_FLUXO } from "@/app/(app)/fluxo-lancamento";
 import { enviarPerfil } from "@/app/onboarding/enviar-perfil";
-import { centavosDoTexto, erroFaturamento } from "@/app/onboarding/faturamento";
+import { paraCentavos } from "@/app/onboarding/receita";
 import { ufs } from "@/app/onboarding/ufs";
 import { Aviso, BotaoEnviar, Campo, CLASSE_ENTRADA, CLASSE_ERRO, CLASSE_ROTULO } from "@/components/auth/campos";
 import { useFormularioAcao } from "@/components/auth/use-formulario-acao";
 import { FioDoLimite } from "@/components/fio-do-limite";
-import { formatarCentavos, formatarSemSimbolo } from "@/components/moeda";
+import { formatarCentavos } from "@/components/moeda";
 import { nivelDoFio } from "@/components/nivel-do-fio";
 import { VALOR_MAX_CENTAVOS } from "@/lib/contracts/comum";
 import type { Atividade } from "@/lib/contracts/perfil";
@@ -31,10 +31,10 @@ const CLASSE_RADIO =
 export function FormOnboarding({ hoje }: { hoje: string }) {
   const { estado, despachar, aoEnviar, pendente } = useFormularioAcao(enviarPerfil);
   const formulario = useRef<HTMLFormElement>(null);
-  const [centavos, setCentavos] = useState(0);
+  const [receita, setReceita] = useState("");
+  const centavos = paraCentavos(receita) || 0; // inválido (NaN) só zera a prévia; o erro vem da action
   const [dataAbertura, setDataAbertura] = useState("");
   const erro = pendente ? null : estado;
-  const erroValor = erroFaturamento(centavos);
   const campos = erro?.campos;
   const ano = hoje.slice(0, 4);
 
@@ -46,11 +46,7 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
     <form
       ref={formulario}
       action={despachar}
-      onSubmit={(e) => {
-        if (!erroValor) return aoEnviar(e);
-        e.preventDefault();
-        formulario.current?.querySelector<HTMLElement>("#receitaInicialCentavos")?.focus();
-      }}
+      onSubmit={aoEnviar}
       noValidate
       aria-busy={pendente}
       className="flex flex-col gap-[18px]"
@@ -128,9 +124,9 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
 
       <CampoFaturamento
         ano={ano}
-        centavos={centavos}
-        onChange={setCentavos}
-        erro={erroValor ?? (campos?.receitaInicialCentavos && `Informe um valor de zero a ${formatarCentavos(VALOR_MAX_CENTAVOS)}, com até duas casas decimais.`)}
+        valor={receita}
+        onChange={setReceita}
+        erro={campos?.receitaInicialCentavos && `Informe um valor de zero a ${formatarCentavos(VALOR_MAX_CENTAVOS)}, com até duas casas decimais.`}
       />
       <FioPrevio centavos={centavos} dataAbertura={dataAbertura} hoje={hoje} />
 
@@ -144,16 +140,15 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
 
 interface CampoFaturamentoProps {
   ano: string;
-  centavos: number;
-  onChange: (centavos: number) => void;
+  valor: string;
+  onChange: (valor: string) => void;
   erro?: string;
 }
 
 /**
- * InputMoeda xl (03): centavos entram primeiro, "R$" fixo. Envia "34.020,00", formato que a action já aceita;
- * vazio envia "" (zero), como antes.
+ * InputMoeda xl (03): só o visual (fonte grande, "R$" fixo). O texto vai como digitado e a action converte e valida.
  */
-function CampoFaturamento({ ano, centavos, onChange, erro }: CampoFaturamentoProps) {
+function CampoFaturamento({ ano, valor, onChange, erro }: CampoFaturamentoProps) {
   const descricoes = erro ? "receitaInicialCentavos-dica receitaInicialCentavos-erro" : "receitaInicialCentavos-dica";
   return (
     <div className="flex flex-col gap-1.5">
@@ -172,11 +167,11 @@ function CampoFaturamento({ ano, centavos, onChange, erro }: CampoFaturamentoPro
         <input
           id="receitaInicialCentavos"
           name="receitaInicialCentavos"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           placeholder="0,00"
-          value={centavos ? formatarSemSimbolo(centavos) : ""}
-          onChange={(e) => onChange(centavosDoTexto(e.target.value))}
+          value={valor}
+          onChange={(e) => onChange(e.target.value)}
           aria-invalid={erro ? true : undefined}
           aria-describedby={descricoes}
           className="num h-full w-full min-w-0 bg-transparent text-4xl font-extrabold tracking-[-0.02em] text-t1 placeholder:text-t3 focus-visible:outline-none"
