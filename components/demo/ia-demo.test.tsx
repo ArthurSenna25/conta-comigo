@@ -26,7 +26,7 @@ describe("aviso de envio à IA da demo", () => {
     expect(html).toContain('aria-label="Tirar foto da nota ou do comprovante"');
     expect(html).toContain('capture="environment"');
     // Print: tipos explícitos e sem capture, senão Android/iOS abrem o seletor com Câmera (duplica a Foto)
-    expect(html.match(/<input[^>]*>/g)?.filter((i) => i.includes('accept="image/jpeg,image/png,image/webp"'))).toHaveLength(1);
+    expect(html.match(/<input[^>]*>/g)?.filter((i) => i.includes('accept="image/jpeg,image/png,image/webp,application/pdf"'))).toHaveLength(1);
     expect(html).not.toMatch(/<input[^>]*image\/webp[^>]*capture/);
     expect(tela(false)).not.toContain(AVISO_IA_DEMO_MIDIA);
   });
