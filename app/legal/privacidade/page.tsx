@@ -58,12 +58,12 @@ export default function PaginaPrivacidade() {
         <p>
           A integração com a API Gemini do Google funciona apenas na conta de demonstração.
           Para sugerir um rascunho, o app envia o texto que você escolheu enviar. Em Foto e Print,
-          quando disponíveis, o app prepara uma cópia da imagem escolhida para envio ao Gemini.
+          o app prepara uma cópia da imagem escolhida para envio ao Gemini.
         </p>
         <p>
-          Na demonstração, ao tocar em Áudio quando estiver disponível, o navegador pede acesso ao
-          microfone se for necessário. Com a permissão, o app grava por até 30 segundos. Ao parar ou atingir
-          esse limite, a gravação válida é enviada automaticamente ao Gemini para sugerir um rascunho.
+          Na demonstração, ao tocar em Áudio, o navegador pede acesso ao microfone se for
+          necessário. Com a permissão, o app grava por até 30 segundos. Ao parar ou atingir esse
+          limite, a gravação válida é enviada automaticamente ao Gemini para sugerir um rascunho.
           O Conta Comigo processa a imagem e o áudio em memória e pode mantê-los ali para uma nova
           tentativa. Ao confirmar, guarda somente os dados do lançamento.
         </p>

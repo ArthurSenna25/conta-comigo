@@ -27,9 +27,9 @@ export default function PaginaTermos() {
         <h2>Confira antes de salvar</h2>
         <p>
           Na conta de demonstração, a API Gemini do Google, no plano gratuito, sugere rascunhos
-          a partir dos textos que você envia e ajuda a responder as perguntas do chat. Quando as
-          opções Foto, Print e Áudio estiverem disponíveis, o Gemini também usa a imagem escolhida
-          ou a gravação para sugerir um rascunho.
+          a partir dos textos que você envia e ajuda a responder as perguntas do chat. Nas opções
+          Foto, Print e Áudio, o Gemini usa a imagem escolhida ou a gravação para sugerir um
+          rascunho.
         </p>
         <p>
           A IA pode interpretar o conteúdo errado. Confira o valor, a data, o tipo e a categoria
