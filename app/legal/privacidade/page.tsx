@@ -57,10 +57,15 @@ export default function PaginaPrivacidade() {
         </p>
         <p>
           A integração com a API Gemini do Google funciona apenas na conta de demonstração.
-          Para sugerir um rascunho, o app envia o texto que você escolheu enviar. Quando Foto e
-          Print estiverem disponíveis na demonstração, o app prepara uma cópia da imagem
-          escolhida para envio ao Gemini. A imagem usada nesse fluxo fica
-          fora do armazenamento do Conta Comigo. Ao confirmar, o app salva os dados do lançamento.
+          Para sugerir um rascunho, o app envia o texto que você escolheu enviar. Em Foto e Print,
+          quando disponíveis, o app prepara uma cópia da imagem escolhida para envio ao Gemini.
+        </p>
+        <p>
+          Na demonstração, ao tocar em Áudio quando estiver disponível, o navegador pede acesso ao
+          microfone se for necessário. Com a permissão, o app grava por até 30 segundos. Ao parar ou atingir
+          esse limite, a gravação válida é enviada automaticamente ao Gemini para sugerir um rascunho.
+          O Conta Comigo processa a imagem e o áudio em memória e pode mantê-los ali para uma nova
+          tentativa. Ao confirmar, guarda somente os dados do lançamento.
         </p>
         <p>
           No chat, o Gemini recebe uma versão reduzida das perguntas e trechos de fontes públicas.
@@ -68,9 +73,9 @@ export default function PaginaPrivacidade() {
         </p>
         <p>
           O tratamento pelo Gemini pode ocorrer fora do Brasil. Pelos termos do plano gratuito,
-          o Google pode usar o conteúdo enviado, inclusive imagens, e as respostas para desenvolver
-          e melhorar seus produtos. Revisores humanos podem analisar esse conteúdo. Use somente
-          textos, fotos e prints fictícios na demonstração.
+          o Google pode usar o conteúdo enviado, inclusive imagens e gravações, e as respostas
+          para desenvolver e melhorar seus produtos. Revisores humanos podem analisar esse
+          conteúdo. Use somente exemplos fictícios na demonstração.
         </p>
         <p>
           <strong className="text-warn">PENDENTE.</strong> Os países de destino e as garantias de

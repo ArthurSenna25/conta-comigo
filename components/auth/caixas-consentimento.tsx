@@ -59,8 +59,9 @@ export function CaixasConsentimento({ erros }: { erros?: Record<string, string> 
         <span>
           <strong className="font-medium">Opcional:</strong> autorizo o envio de conteúdo fictício à API Gemini
           do Google (plano gratuito) na demonstração. O app envia textos para sugerir rascunhos e
-          ajudar no chat, e fotos e prints para sugerir rascunhos quando essas opções estiverem
-          disponíveis. O tratamento pode ocorrer fora do Brasil. Posso lançar manualmente sem autorizar.
+          ajudar no chat. Também envia fotos, prints e gravações de áudio para sugerir rascunhos
+          quando essas opções estiverem disponíveis. O tratamento pode ocorrer fora do Brasil.
+          Posso lançar manualmente sem autorizar.
         </span>
       </label>
 
