@@ -41,8 +41,7 @@ export function Hero() {
           Anote a venda. A&nbsp;gente cuida do resto.
         </h1>
         <p data-movimento="hero-item" className="lp-corpo max-w-[560px] text-[clamp(17px,1.4vw,20px)]">
-          Escreva do seu jeito e a IA monta o rascunho. Você confere, e o app calcula seu limite anual e o DAS.{" "}
-          <span className="whitespace-nowrap text-t3">Foto, áudio e print: em breve.</span>
+          Na demonstração, escreva ou mande uma foto, um print ou um áudio de até 30 s e a IA monta o rascunho. Você confere, e o app calcula seu limite anual e o DAS.
         </p>
         <div data-movimento="hero-item hero-ctas" className={GRUPO_CTA}>
           <span className="lp-borda-conica flex sm:inline-flex" data-movimento="borda-conica">
