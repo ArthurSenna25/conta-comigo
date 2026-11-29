@@ -225,7 +225,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
           </button>
           {/* Fora da tela, não `display:none`: o click() programático em input oculto falha em navegadores antigos do iOS. */}
           <input ref={foto} type="file" accept="image/*" capture="environment" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
-          <input ref={print} type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
+          <input ref={print} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
         </div>
         <p id="aviso-audio" className="-mt-2 text-[15px] text-t2 text-pretty">{AVISO_AUDIO_ANTES}</p>
         <EstadoGravacao microfone={microfone} />

@@ -47,7 +47,7 @@ export async function comprimirAte(
 
 /** Foto/print escolhido → JPEG sem EXIF, lado maior até LADO_MAX_PX e até `maxBytes`. Só no navegador. */
 export async function prepararImagem(arquivo: File, maxBytes: number): Promise<File> {
-  if (!arquivo.type.startsWith("image/")) throw new ErroImagem("Escolha um arquivo de imagem (foto ou print).");
+  if (!arquivo.type.startsWith("image/")) throw new ErroImagem(MSG_IMAGEM_ILEGIVEL); // ex.: PDF, aceito no input só para o Android não oferecer a Câmera
   let bitmap: ImageBitmap;
   try {
     // from-image: a foto de celular "em pé" chega em pé (a orientação está no EXIF que vamos descartar)
