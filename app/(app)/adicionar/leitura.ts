@@ -6,7 +6,11 @@ export const podeEnviarTexto = (texto: string) => texto.trim().length > 2;
 export type Leitura =
   | { tipo: "rascunhos"; rascunhos: Rascunho[] }
   | { tipo: "erro"; codigo: "503" | "429" }
-  | { tipo: "falha"; status: number; mensagem: string };
+  /** sem `status` = não houve resposta (rede ou demora). */
+  | { tipo: "falha"; status?: number; mensagem: string };
+
+/** O que vai a POST /api/ingest. A imagem já preparada por `prepararImagem` (JPEG sem EXIF). */
+export type EntradaIa = { kind: "texto"; texto: string } | { kind: "imagem"; arquivo: File };
 
 const SEM_RASCUNHO = "Não achamos um lançamento nesse texto. Escreva o valor e o que foi, ou preencha na mão.";
 export const MSG_DEMORA = "A IA demorou mais que o esperado. Tente novamente ou preencha manualmente.";
@@ -37,3 +41,35 @@ export function resultadoDaLeitura(status: number, corpo: unknown): Leitura {
 
 /** fetch sem resposta: estouro do tempo do cliente é demora; o resto é falta de conexão. */
 export const mensagemSemResposta = (estourouTempo: boolean) => (estourouTempo ? MSG_DEMORA : MSG_SEM_REDE);
+
+/** FormData com exatamente dois campos: `kind` e `texto` ou `arquivo` (o servidor recusa qualquer outro). */
+export function formularioIngest(entrada: EntradaIa): FormData {
+  const fd = new FormData();
+  fd.set("kind", entrada.kind);
+  if (entrada.kind === "texto") fd.set("texto", entrada.texto.trim());
+  else fd.set("arquivo", entrada.arquivo);
+  return fd;
+}
+
+/**
+ * POST /api/ingest com prazo de `prazoMs`. Devolve `null` quando quem chamou abortou (saiu da tela ou foi
+ * preencher na mão): aí a resposta não pode mais mexer na tela.
+ */
+export async function lerNaIa(entrada: EntradaIa, controle: AbortController, prazoMs = TEMPO_MAX_LEITURA_MS): Promise<Leitura | null> {
+  let estourou = false;
+  const prazo = setTimeout(() => {
+    estourou = true;
+    controle.abort();
+  }, prazoMs);
+  try {
+    const resposta = await fetch("/api/ingest", { method: "POST", body: formularioIngest(entrada), signal: controle.signal });
+    const corpo: unknown = await resposta.json().catch(() => null);
+    if (estourou) throw new Error("tempo"); // o corpo não chegou a tempo: cai na mensagem de demora
+    if (controle.signal.aborted) return null;
+    return resultadoDaLeitura(resposta.status, corpo);
+  } catch {
+    return estourou || !controle.signal.aborted ? { tipo: "falha", mensagem: mensagemSemResposta(estourou) } : null;
+  } finally {
+    clearTimeout(prazo);
+  }
+}

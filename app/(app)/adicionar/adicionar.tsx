@@ -3,21 +3,28 @@
 import { Camera, Check, Image as ImagemIcone, Mic, PenLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
 import { BOTAO } from "@/components/botao";
 import { AvisoIaDemo, ehRecusaSomenteDemo, SaidasIaSomenteDemo } from "@/components/demo/ia-demo";
 import { EstadoErro } from "@/components/estado-erro";
-import { TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
+import { IMAGEM_MAX_BYTES } from "@/lib/contracts";
+import { IMAGEM_IA_DEMO_MAX_BYTES, TEXTO_IA_DEMO_MAX } from "@/lib/security/demo";
 import { RODAPE_FLUXO, useFluxo } from "@/app/(app)/fluxo-lancamento";
-import { mensagemSemResposta, podeEnviarTexto, resultadoDaLeitura, TEMPO_MAX_LEITURA_MS } from "./leitura";
+import { ErroImagem, MSG_IMAGEM_ILEGIVEL, prepararImagem } from "./imagem";
+import { lerNaIa, podeEnviarTexto, type EntradaIa } from "./leitura";
 
 const MANUAL = "/conferir?modo=manual";
 const TEXTO_MAX = 2000; // IngestRequest
 
 type Falha = { status?: number; mensagem: string };
-type Etapa = { tipo: "escrever"; falha?: Falha } | { tipo: "lendo" } | { tipo: "erro"; codigo: "503" | "429" };
+type Modo = EntradaIa["kind"];
+/** `imagem` = a imagem já preparada que falhou: "Tentar de novo" reenvia ela, não o texto. */
+type Etapa =
+  | { tipo: "escrever"; falha?: Falha; imagem?: File }
+  | { tipo: "lendo"; modo: Modo }
+  | { tipo: "erro"; codigo: "503" | "429"; imagem?: File };
 
-/** /adicionar só com texto (04 § /adicionar e § Estado Lendo). Foto, áudio e print entram em outra etapa. */
+/** /adicionar com texto, foto e print (04 § /adicionar e § Estado Lendo). Áudio entra em outra etapa. */
 export function Adicionar({ demo }: { demo: boolean }) {
   const router = useRouter();
   const [, despachar] = useFluxo();
@@ -25,46 +32,59 @@ export function Adicionar({ demo }: { demo: boolean }) {
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "escrever" });
   const [colouLongo, setColouLongo] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null);
+  const foto = useRef<HTMLInputElement>(null);
+  const print = useRef<HTMLInputElement>(null);
   const leitura = useRef<AbortController | null>(null);
 
   // saiu da tela no meio da leitura: a resposta não pode mais navegar por cima do usuário
   useEffect(() => () => leitura.current?.abort(), []);
 
-  async function enviar() {
-    if (!podeEnviarTexto(texto) || leitura.current) return;
+  /** Um envio por vez. `obter` prepara a entrada (a imagem passa pelo canvas) já com a tela "lendo". */
+  async function enviar(modo: Modo, obter: () => EntradaIa | Promise<EntradaIa>) {
+    if (leitura.current) return;
     const controle = new AbortController();
     leitura.current = controle;
-    setEtapa({ tipo: "lendo" });
-    const fd = new FormData();
-    fd.set("kind", "texto");
-    fd.set("texto", texto.trim());
-    let estourou = false;
-    const prazo = setTimeout(() => {
-      estourou = true;
-      controle.abort();
-    }, TEMPO_MAX_LEITURA_MS);
+    setEtapa({ tipo: "lendo", modo });
     try {
-      const resposta = await fetch("/api/ingest", { method: "POST", body: fd, signal: controle.signal });
-      const corpo: unknown = await resposta.json().catch(() => null);
-      if (estourou) throw new Error("tempo"); // o corpo não chegou a tempo: cai na mensagem de demora
+      let entrada: EntradaIa;
+      try {
+        entrada = await obter();
+      } catch (e) {
+        if (!controle.signal.aborted) setEtapa({ tipo: "escrever", falha: { mensagem: e instanceof ErroImagem ? e.message : MSG_IMAGEM_ILEGIVEL } });
+        return;
+      }
       if (controle.signal.aborted) return;
-      const r = resultadoDaLeitura(resposta.status, corpo);
+      const r = await lerNaIa(entrada, controle);
+      if (!r) return;
+      const imagem = entrada.kind === "imagem" ? entrada.arquivo : undefined;
       if (r.tipo === "rascunhos") {
         despachar({ tipo: "guardar", rascunhos: r.rascunhos });
         router.push("/conferir");
       } else if (r.tipo === "erro") {
-        setEtapa({ tipo: "erro", codigo: r.codigo });
+        setEtapa({ tipo: "erro", codigo: r.codigo, imagem });
       } else {
-        setEtapa({ tipo: "escrever", falha: { status: r.status, mensagem: r.mensagem } });
-      }
-    } catch {
-      if (estourou || !controle.signal.aborted) {
-        setEtapa({ tipo: "escrever", falha: { mensagem: mensagemSemResposta(estourou) } });
+        setEtapa({ tipo: "escrever", falha: { status: r.status, mensagem: r.mensagem }, imagem });
       }
     } finally {
-      clearTimeout(prazo);
       if (leitura.current === controle) leitura.current = null;
     }
+  }
+
+  function enviarTexto() {
+    if (podeEnviarTexto(texto)) void enviar("texto", () => ({ kind: "texto", texto }));
+  }
+
+  // a imagem vai à IA e é descartada: não passa para /conferir nem para a confirmação
+  const limiteImagem = demo ? Math.min(IMAGEM_IA_DEMO_MAX_BYTES, IMAGEM_MAX_BYTES) : IMAGEM_MAX_BYTES;
+  function escolherImagem(e: ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    e.target.value = ""; // escolher a mesma imagem de novo também dispara
+    if (arquivo) void enviar("imagem", async () => ({ kind: "imagem", arquivo: await prepararImagem(arquivo, limiteImagem) }));
+  }
+
+  function tentarDeNovo(imagem?: File) {
+    if (imagem) void enviar("imagem", () => ({ kind: "imagem", arquivo: imagem }));
+    else enviarTexto();
   }
 
   function preencherNaMao() {
@@ -73,12 +93,18 @@ export function Adicionar({ demo }: { demo: boolean }) {
     router.push(MANUAL);
   }
 
-  if (etapa.tipo === "lendo") return <Lendo onManual={preencherNaMao} />;
+  if (etapa.tipo === "lendo") return <Lendo modo={etapa.modo} onManual={preencherNaMao} />;
   if (etapa.tipo === "erro") {
+    const { imagem } = etapa;
     return (
       <main className="mx-auto w-full max-w-[480px] px-5 pt-[18px] pb-10">
         {etapa.codigo === "503" ? (
-          <EstadoErro tipo="503" hrefManual={MANUAL} onTentarDeNovo={() => void enviar()} garantia="O que você escreveu continua aqui" />
+          <EstadoErro
+            tipo="503"
+            hrefManual={MANUAL}
+            onTentarDeNovo={() => tentarDeNovo(imagem)}
+            garantia={imagem ? "A imagem continua aqui" : "O que você escreveu continua aqui"}
+          />
         ) : (
           <EstadoErro tipo="429" hrefManual={MANUAL} />
         )}
@@ -98,13 +124,16 @@ export function Adicionar({ demo }: { demo: boolean }) {
         </header>
 
         <div className="grid grid-cols-4 gap-2">
-          <OpcaoEmBreve rotulo="Foto" Icone={Camera} />
+          <OpcaoImagem rotulo="Foto" descricao="Tirar foto da nota ou do comprovante" Icone={Camera} entrada={foto} demo={demo} />
           <OpcaoEmBreve rotulo="Áudio" Icone={Mic} />
-          <OpcaoEmBreve rotulo="Print" Icone={ImagemIcone} />
+          <OpcaoImagem rotulo="Print" descricao="Escolher print ou imagem da galeria" Icone={ImagemIcone} entrada={print} demo={demo} />
           <button type="button" onClick={() => campo.current?.focus()} className={`${OPCAO} text-t1 active:scale-97`}>
             <PenLine aria-hidden="true" size={30} className="text-acc-ink" />
             Escrever
           </button>
+          {/* Fora da tela, não `display:none`: o click() programático em input oculto falha em navegadores antigos do iOS. */}
+          <input ref={foto} type="file" accept="image/*" capture="environment" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
+          <input ref={print} type="file" accept="image/*" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -136,10 +165,12 @@ export function Adicionar({ demo }: { demo: boolean }) {
               O texto passou do limite e foi encurtado para {limite} caracteres. Confira se o final ficou de fora.
             </p>
           )}
-          <AvisoIaDemo demo={demo} id="aviso-ia-demo" />
+          <AvisoIaDemo demo={demo} id="aviso-ia-demo" imagens />
         </div>
 
-        {etapa.falha && <AvisoFalha falha={etapa.falha} onTentar={() => void enviar()} podeTentar={liberado} />}
+        {etapa.falha && (
+          <AvisoFalha falha={etapa.falha} onTentar={() => tentarDeNovo(etapa.imagem)} podeTentar={Boolean(etapa.imagem) || liberado} />
+        )}
 
         <p className="flex items-start gap-3 rounded-2xl border border-line bg-card-solid px-4 py-3 text-[15px] text-t2 text-pretty">
           <FioMini />
@@ -151,7 +182,7 @@ export function Adicionar({ demo }: { demo: boolean }) {
         <button
           type="button"
           disabled={!liberado}
-          onClick={() => void enviar()}
+          onClick={enviarTexto}
           className={`${BOTAO.primario} h-14 w-full rounded-2xl text-[17px]`}
         >
           Enviar para a IA
@@ -174,7 +205,29 @@ const OPCAO =
   "relative flex aspect-[.82] flex-col items-center justify-center gap-2 rounded-[20px] border border-line-strong bg-card-solid " +
   "text-[15px] font-semibold transition-transform duration-150 ease-[var(--ease-cc)]";
 
-/** Foto, Áudio e Print: desligados nesta etapa (sem lógica), com o mesmo selo da tab bar. */
+/** Foto e Print: o botão abre o seletor nativo (câmera ou galeria). Na demo, o leitor de tela ouve o aviso da IA. */
+function OpcaoImagem({ rotulo, descricao, Icone, entrada, demo }: {
+  rotulo: string;
+  descricao: string;
+  Icone: LucideIcon;
+  entrada: RefObject<HTMLInputElement | null>;
+  demo: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => entrada.current?.click()}
+      aria-label={descricao}
+      aria-describedby={demo ? "aviso-ia-demo" : undefined}
+      className={`${OPCAO} text-t1 active:scale-97`}
+    >
+      <Icone aria-hidden="true" size={30} className="text-acc-ink" />
+      {rotulo}
+    </button>
+  );
+}
+
+/** Áudio: desligado nesta etapa (sem lógica), com o mesmo selo da tab bar. */
 function OpcaoEmBreve({ rotulo, Icone }: { rotulo: string; Icone: LucideIcon }) {
   return (
     <button type="button" disabled className={`${OPCAO} cursor-not-allowed text-t3`}>
@@ -220,11 +273,13 @@ export function AvisoFalha({ falha, onTentar, podeTentar }: { falha: Falha; onTe
 }
 
 /** Estado Lendo (04): o tempo é o real da resposta, sem atraso simulado. */
-function Lendo({ onManual }: { onManual: () => void }) {
+function Lendo({ modo, onManual }: { modo: Modo; onManual: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-6 px-5 pt-[18px] pb-10" aria-busy="true">
       <header role="status" className="flex flex-col gap-2">
-        <h1 className="num text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em]">Lendo o que você escreveu…</h1>
+        <h1 className="num text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em]">
+          {modo === "imagem" ? "Lendo a sua imagem…" : "Lendo o que você escreveu…"}
+        </h1>
         <p className="text-base text-t2">Isso leva poucos segundos. Nada foi salvo ainda.</p>
       </header>
       <div aria-hidden="true" className="relative flex flex-col gap-3 overflow-hidden rounded-[20px] border border-line bg-card-solid p-5">

@@ -4,8 +4,10 @@ import {
   credenciaisDemo,
   decidirSeed,
   ehContaDemo,
+  IMAGEM_IA_DEMO_MAX_BYTES,
   limitesChamadasIa,
-  MENSAGEM_IA_DEMO_SO_TEXTO,
+  MENSAGEM_IA_DEMO_IMAGEM_GRANDE,
+  MENSAGEM_IA_DEMO_SEM_AUDIO,
   MENSAGEM_IA_DEMO_TEXTO_LONGO,
   recusaEntradaIaDemo,
   TEXTO_IA_DEMO_MAX,
@@ -160,10 +162,17 @@ describe("decidirSeed: só apaga usuário que a própria demo criou", () => {
   });
 });
 
-describe("recusaEntradaIaDemo: demo pública manda só texto curto ao Free", () => {
-  it("recusa imagem e áudio", () => {
-    expect(recusaEntradaIaDemo({ kind: "imagem" })).toBe(MENSAGEM_IA_DEMO_SO_TEXTO);
-    expect(recusaEntradaIaDemo({ kind: "audio" })).toBe(MENSAGEM_IA_DEMO_SO_TEXTO);
+describe("recusaEntradaIaDemo: demo pública manda só texto curto e imagem pequena ao Free", () => {
+  it("recusa áudio e qualquer outro tipo com mensagem fixa", () => {
+    expect(recusaEntradaIaDemo({ kind: "audio", arquivo: { size: 10 } })).toBe(MENSAGEM_IA_DEMO_SEM_AUDIO);
+    expect(recusaEntradaIaDemo({ kind: "video" })).toBe(MENSAGEM_IA_DEMO_SEM_AUDIO);
+  });
+
+  it("aceita imagem até 1,5 MB e recusa acima (ou sem arquivo)", () => {
+    expect(IMAGEM_IA_DEMO_MAX_BYTES).toBe(1_572_864);
+    expect(recusaEntradaIaDemo({ kind: "imagem", arquivo: { size: IMAGEM_IA_DEMO_MAX_BYTES } })).toBeNull();
+    expect(recusaEntradaIaDemo({ kind: "imagem", arquivo: { size: IMAGEM_IA_DEMO_MAX_BYTES + 1 } })).toBe(MENSAGEM_IA_DEMO_IMAGEM_GRANDE);
+    expect(recusaEntradaIaDemo({ kind: "imagem" })).toBe(MENSAGEM_IA_DEMO_IMAGEM_GRANDE);
   });
 
   it(`aceita texto até ${TEXTO_IA_DEMO_MAX} caracteres e recusa acima`, () => {
