@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   ConfirmarRequest,
@@ -37,6 +38,16 @@ const MSG_DATA_FUTURA = "A data não pode ser no futuro.";
 const MSG_IMAGEM = "Imagem inválida. Envie uma foto JPEG, PNG ou WebP de até 4 MB.";
 /** 50 lançamentos (200 + 120 caracteres cada) cabem em ~30 KB: acima disso nem parseia. */
 const JSON_MAX_CHARS = 64_000;
+
+/**
+ * Sem revalidação, o roteador do Next 16 guarda o RSC já visitado do /painel e do /lancamentos e o reusa no
+ * "voltar" (botão ou gesto): o painel aparece com os números de antes. Chamado FORA do try de cada action:
+ * uma falha aqui não pode disparar a compensação (apagar o comprovante de um lote que já foi gravado).
+ */
+function revalidarTelas() {
+  revalidatePath("/painel");
+  revalidatePath("/lancamentos");
+}
 
 const comDataFutura = (itens: readonly LancamentoInput[]) => {
   const hoje = hojeBrasil();
@@ -82,16 +93,19 @@ export async function confirmarLancamento(form: FormData): Promise<Resultado<Con
 
   let documentoId: string | null = null;
   let db: Awaited<ReturnType<typeof criarClienteServidor>> | null = null;
+  let criados: Lancamento[];
   try {
     db = await criarClienteServidor();
     if (imagem) documentoId = (await enviarDocumento(db, userId, imagem)).id;
-    return { ok: true, dados: { lancamentos: await criarLancamentos(db, userId, itens, documentoId) } };
+    criados = await criarLancamentos(db, userId, itens, documentoId);
   } catch (e) {
     if (db && documentoId) {
       await removerDocumento(db, userId, documentoId).catch((r: unknown) => interno(`confirmarLancamento/desfazer doc=${documentoId}`, r));
     }
     return interno("confirmarLancamento", e);
   }
+  revalidarTelas();
+  return { ok: true, dados: { lancamentos: criados } };
 }
 
 /** Lançamentos do usuário com `de <= data < ate`, do mais novo ao mais antigo. */
@@ -125,12 +139,15 @@ export async function editar(entrada: unknown): Promise<Resultado<Lancamento>> {
   }
 
   const { userId } = acesso;
+  let editado: Lancamento | null;
   try {
-    const editado = await editarLancamento(await criarClienteServidor(), userId, id, lancamento);
-    return editado ? { ok: true, dados: editado } : erro("nao_encontrado");
+    editado = await editarLancamento(await criarClienteServidor(), userId, id, lancamento);
   } catch (e) {
     return interno("editar", e);
   }
+  if (!editado) return erro("nao_encontrado");
+  revalidarTelas();
+  return { ok: true, dados: editado };
 }
 
 /**
@@ -152,8 +169,9 @@ export async function excluir(id: unknown): Promise<Resultado<null>> {
     if (documentoId && (await contarLancamentosDoDocumento(db, userId, documentoId).catch((e: unknown) => (interno("excluir/contar", e), 1))) === 0) {
       await removerDocumento(db, userId, documentoId).catch((e: unknown) => interno("excluir/documento", e));
     }
-    return { ok: true, dados: null };
   } catch (e) {
     return interno("excluir", e);
   }
+  revalidarTelas();
+  return { ok: true, dados: null };
 }

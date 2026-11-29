@@ -37,3 +37,12 @@ export function avisoDoDescarte(manual: boolean, incerto: boolean): Aviso | null
   if (incerto) return { titulo: "Rascunho descartado", sub: "Confira em Lançamentos se o lançamento chegou a ser salvo" };
   return manual ? null : { titulo: "Rascunho descartado", sub: "Nada foi salvo" };
 }
+
+export const SUB_SO_DESPESAS = "Despesas não contam no limite do MEI.";
+
+/** Aviso do "salvo". Lote só de despesas lembra que elas não entram no limite do MEI. */
+export function avisoDoSalvo(lancamentos: readonly { tipo: "receita" | "despesa" }[]): Aviso {
+  const n = lancamentos.length;
+  const aviso: Aviso = { titulo: n > 1 ? `${n} lançamentos salvos` : "Lançamento salvo" };
+  return n > 0 && lancamentos.every((l) => l.tipo === "despesa") ? { ...aviso, sub: SUB_SO_DESPESAS } : aviso;
+}
