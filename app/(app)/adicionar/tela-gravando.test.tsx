@@ -21,6 +21,7 @@ describe("TelaGravando", () => {
     expect(html).toMatch(/role="status"[^>]*>.*Gravando/);
     expect(html.match(/cc-wave/g)).toHaveLength(25);
     expect(html).toContain("Fale o valor, o que foi e de quem.");
+    expect(html).toContain("Ao parar ou aos 30 s, o áudio é enviado à IA. Nada é salvo antes de você confirmar.");
     expect(html).toContain('aria-label="Cancelar a gravação sem enviar"');
     expect(html).toContain('aria-label="Parar a gravação e enviar"');
     expect(html).toContain("Parar e enviar");

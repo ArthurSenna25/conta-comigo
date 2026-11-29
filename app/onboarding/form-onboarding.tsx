@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RODAPE_FLUXO } from "@/app/(app)/fluxo-lancamento";
 import { enviarPerfil } from "@/app/onboarding/enviar-perfil";
+import { centavosDoTexto, erroFaturamento } from "@/app/onboarding/faturamento";
 import { ufs } from "@/app/onboarding/ufs";
 import { Aviso, BotaoEnviar, Campo, CLASSE_ENTRADA, CLASSE_ERRO, CLASSE_ROTULO } from "@/components/auth/campos";
 import { useFormularioAcao } from "@/components/auth/use-formulario-acao";
@@ -33,6 +34,7 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
   const [centavos, setCentavos] = useState(0);
   const [dataAbertura, setDataAbertura] = useState("");
   const erro = pendente ? null : estado;
+  const erroValor = erroFaturamento(centavos);
   const campos = erro?.campos;
   const ano = hoje.slice(0, 4);
 
@@ -44,7 +46,11 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
     <form
       ref={formulario}
       action={despachar}
-      onSubmit={aoEnviar}
+      onSubmit={(e) => {
+        if (!erroValor) return aoEnviar(e);
+        e.preventDefault();
+        formulario.current?.querySelector<HTMLElement>("#receitaInicialCentavos")?.focus();
+      }}
       noValidate
       aria-busy={pendente}
       className="flex flex-col gap-[18px]"
@@ -124,7 +130,7 @@ export function FormOnboarding({ hoje }: { hoje: string }) {
         ano={ano}
         centavos={centavos}
         onChange={setCentavos}
-        erro={campos?.receitaInicialCentavos && `Informe um valor de zero a ${formatarCentavos(VALOR_MAX_CENTAVOS)}, com até duas casas decimais.`}
+        erro={erroValor ?? (campos?.receitaInicialCentavos && `Informe um valor de zero a ${formatarCentavos(VALOR_MAX_CENTAVOS)}, com até duas casas decimais.`)}
       />
       <FioPrevio centavos={centavos} dataAbertura={dataAbertura} hoje={hoje} />
 
@@ -142,9 +148,6 @@ interface CampoFaturamentoProps {
   onChange: (centavos: number) => void;
   erro?: string;
 }
-
-/** InputMoeda (03): no máximo 9 dígitos (R$ 9.999.999,99); acima disso o dígito é ignorado. */
-const MAX_DIGITOS = 9;
 
 /**
  * InputMoeda xl (03): centavos entram primeiro, "R$" fixo. Envia "34.020,00", formato que a action já aceita;
@@ -173,7 +176,7 @@ function CampoFaturamento({ ano, centavos, onChange, erro }: CampoFaturamentoPro
           autoComplete="off"
           placeholder="0,00"
           value={centavos ? formatarSemSimbolo(centavos) : ""}
-          onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, MAX_DIGITOS)))}
+          onChange={(e) => onChange(centavosDoTexto(e.target.value))}
           aria-invalid={erro ? true : undefined}
           aria-describedby={descricoes}
           className="num h-full w-full min-w-0 bg-transparent text-4xl font-extrabold tracking-[-0.02em] text-t1 placeholder:text-t3 focus-visible:outline-none"

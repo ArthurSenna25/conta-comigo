@@ -15,8 +15,8 @@ import { ProximoPasso } from "@/components/proximo-passo";
 import { ValorMoeda } from "@/components/valor-moeda";
 import { type DashboardResponse, hojeBrasil, type Severidade } from "@/lib/contracts";
 import { AvisoFluxo } from "./aviso-fluxo";
-import { GuiaDemo } from "./guia-demo";
 import { diasAte, escolherProximoPasso, painelSemTabelaDoDas } from "./painel";
+import { TourPainel } from "./tour-painel";
 
 export const metadata: Metadata = { title: "Painel · Conta Comigo" };
 
@@ -67,13 +67,13 @@ function Conteudo({ dados, hoje, demo }: { dados: DashboardResponse; hoje: strin
 
   return (
     <>
-      <GuiaDemo demo={demo} />
       <Heroi limite={limiteMei} ano={hoje.slice(0, 4)} vazio={vazio} demo={demo} />
       {urgentes.length > 0 && <Alertas alertas={urgentes} />}
       <ProximoPasso {...passo} />
       {!vazio && <CartaoDas vencimento={proximoDas.vencimento} valorCentavos={proximoDas.valorCentavos} hoje={hoje} />}
       {informativos.length > 0 && <Alertas alertas={informativos} />}
       <Resumo resumo={resumoMes} />
+      <TourPainel demo={demo} />
     </>
   );
 }
@@ -87,7 +87,8 @@ function Heroi({ limite, ano, vazio, demo }: { limite: DashboardResponse["limite
       className="flex scroll-mt-12 flex-col gap-4 rounded-[26px] border border-line-strong bg-panel p-5 shadow-[var(--shadow-panel)] backdrop-blur-[18px]"
     >
       <div className="flex items-center gap-2">
-        <h2 id="titulo-heroi" className="text-sm font-semibold text-t3">
+        {/* tabIndex -1: o tour devolve o foco aqui ao fechar */}
+        <h2 id="titulo-heroi" tabIndex={-1} className="text-sm font-semibold text-t3 focus:outline-none focus-visible:outline-2 focus-visible:outline-ring">
           Faturado em {ano}
         </h2>
         {demo && <span className="rounded-lg border border-dashed border-line-strong px-2 py-0.5 text-sm font-semibold text-t3">exemplo</span>}
