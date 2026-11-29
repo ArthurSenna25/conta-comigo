@@ -57,9 +57,11 @@ export function CaixasConsentimento({ erros }: { erros?: Record<string, string> 
       <label htmlFor="aceiteEnvioIa" className="flex min-h-12 items-start gap-3 text-sm leading-snug">
         <input id="aceiteEnvioIa" name="aceiteEnvioIa" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-primary" />
         <span>
-          <strong className="font-medium">Opcional:</strong> autorizo enviar minhas fotos, áudios e textos à API Gemini,
-          do Google, para ler os lançamentos. O tratamento pode ocorrer fora do Brasil. Sem isso, você lança tudo
-          manualmente.
+          <strong className="font-medium">Opcional:</strong> autorizo o envio de conteúdo fictício à API Gemini
+          do Google (plano gratuito) na demonstração. O app envia textos para sugerir rascunhos e
+          ajudar no chat. Também envia fotos, prints e gravações de áudio para sugerir rascunhos
+          quando essas opções estiverem disponíveis. O tratamento pode ocorrer fora do Brasil.
+          Posso lançar manualmente sem autorizar.
         </span>
       </label>
 

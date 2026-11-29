@@ -3,6 +3,7 @@
 **Nível:** N2 (segurança e LGPD reforçadas) · **Fase atual:** telas, engine, IA e landing em paralelo (divisão de 24/11) · **Atualizado:** 26/11/2026
 
 ## Feito
+- Frigeri (29/11, revisão): Termos, Privacidade e aceite opcional descrevem o uso de fotos, prints e áudios fictícios na demo, condicionado à liberação dos PRs #61 e #62. A Política explica a permissão do microfone, o envio da gravação ao Gemini e o processamento em memória. A publicação depende da versão dos aceites e da validação da demo. Foto e Print passaram em iPhone e Galaxy A56. Áudio aguarda teste físico.
 - Gui: filtro do chat reconhece perguntas sobre exceder o limite do MEI, busca o trecho verificado de desenquadramento e distingue separação de contas de dúvidas sobre IRPF.
 - Gui: diagnóstico seguro do 503 no PR #33 e interface /chat com fontes e retry manual. Seis casos sintéticos válidos no Flash-Lite; resta confirmar o chat autenticado no deploy. [Relatório de 26/11](../handoff/RELATORIO-26-11-CHAT-PRODUCAO-INTERFACE.md).
 - Gui: chat distingue limite diário, 429 do Gemini, timeout e conexão. Flash-Lite em 25/11 à noite: 25/25 casos válidos e 178/182 campos corretos. [Relatório de estabilidade](../handoff/RELATORIO-25-11-ESTABILIDADE-IA.md).

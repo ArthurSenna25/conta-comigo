@@ -56,16 +56,26 @@ export default function PaginaPrivacidade() {
           Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
         </p>
         <p>
-          Nesta versão, a integração com a API Gemini, do Google, funciona apenas na conta de
-          demonstração. Para montar um rascunho, o app envia o texto que você escolheu enviar.
+          A integração com a API Gemini do Google funciona apenas na conta de demonstração.
+          Para sugerir um rascunho, o app envia o texto que você escolheu enviar. Em Foto e Print,
+          o app prepara uma cópia da imagem escolhida para envio ao Gemini.
+        </p>
+        <p>
+          Na demonstração, ao tocar em Áudio, o navegador pede acesso ao microfone se for
+          necessário. Com a permissão, o app grava por até 30 segundos. Ao parar ou atingir esse
+          limite, a gravação válida é enviada automaticamente ao Gemini para sugerir um rascunho.
+          O Conta Comigo processa a imagem e o áudio em memória e pode mantê-los ali para uma nova
+          tentativa. Ao confirmar, guarda somente os dados do lançamento.
+        </p>
+        <p>
           No chat, o Gemini recebe uma versão reduzida das perguntas e trechos de fontes públicas.
           O app usa os valores do painel no próprio servidor para montar a resposta.
         </p>
         <p>
           O tratamento pelo Gemini pode ocorrer fora do Brasil. Pelos termos do plano gratuito,
-          o Google pode usar entradas e respostas para desenvolver e melhorar seus produtos e
-          permitir que revisores humanos analisem esse conteúdo. Use somente dados fictícios na
-          demonstração.
+          o Google pode usar o conteúdo enviado, inclusive imagens e gravações, e as respostas
+          para desenvolver e melhorar seus produtos. Revisores humanos podem analisar esse
+          conteúdo. Use somente exemplos fictícios na demonstração.
         </p>
         <p>
           <strong className="text-warn">PENDENTE.</strong> Os países de destino e as garantias de
@@ -98,7 +108,7 @@ export default function PaginaPrivacidade() {
 
       <section>
         <h2>Fontes</h2>
-        <p className="text-t3">Consultadas em <time dateTime="2026-11-27">27/11/2026</time>.</p>
+        <p className="text-t3">Consultadas em <time dateTime="2026-11-29">29/11/2026</time>.</p>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li><a href={lgpd} className="underline">Lei nº 13.709/2018 (LGPD), arts. 7º, 8º, 9º, 18 e 33</a></li>
           <li><a href={regulamentoAnpd} className="underline">Resolução CD/ANPD nº 19/2024</a></li>
