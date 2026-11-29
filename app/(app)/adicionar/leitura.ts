@@ -9,8 +9,9 @@ export type Leitura =
   /** sem `status` = não houve resposta (rede ou demora). */
   | { tipo: "falha"; status?: number; mensagem: string };
 
-/** O que vai a POST /api/ingest. A imagem já preparada por `prepararImagem` (JPEG sem EXIF). */
-export type EntradaIa = { kind: "texto"; texto: string } | { kind: "imagem"; arquivo: File };
+/** O que vai a POST /api/ingest. A imagem já preparada por `prepararImagem` (JPEG sem EXIF); o áudio, por `gravarAudio`. */
+export type EntradaIa = { kind: "texto"; texto: string } | EntradaMidia;
+export type EntradaMidia = { kind: "imagem" | "audio"; arquivo: File };
 
 const SEM_RASCUNHO = "Não achamos um lançamento nesse texto. Escreva o valor e o que foi, ou preencha na mão.";
 export const MSG_DEMORA = "A IA demorou mais que o esperado. Tente novamente ou preencha manualmente.";

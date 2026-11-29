@@ -4,7 +4,7 @@ import { Adicionar, AvisoFalha } from "@/app/(app)/adicionar/adicionar";
 import { Conversa, FalhaChat } from "@/app/(app)/chat/conversa";
 import { ProvedorFluxo } from "@/app/(app)/fluxo-lancamento";
 import { MENSAGEM_IA_SOMENTE_DEMO } from "@/lib/security/portao-api";
-import { AVISO_IA_DEMO, AVISO_IA_DEMO_IMAGENS, AvisoIaDemo } from "./ia-demo";
+import { AVISO_IA_DEMO, AVISO_IA_DEMO_MIDIA, AvisoIaDemo } from "./ia-demo";
 
 vi.mock("@/actions/auth", () => ({ entrarComoDemo: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -18,14 +18,29 @@ describe("aviso de envio à IA da demo", () => {
     expect(renderToStaticMarkup(<AvisoIaDemo demo={false} id="a" />)).toBe("");
   });
 
-  it("/adicionar avisa que texto e imagens vão ao Google e pede para não enviar documento real", () => {
-    expect(AVISO_IA_DEMO_IMAGENS).toMatch(/texto e as imagens.*Google \(plano gratuito\).*documento real/);
+  it("/adicionar avisa que texto, imagens e áudios vão ao Google e pede para não enviar documento real", () => {
+    expect(AVISO_IA_DEMO_MIDIA).toMatch(/texto, as imagens e os áudios.*Google \(plano gratuito\).*documento real/);
     const tela = (demo: boolean) => renderToStaticMarkup(<ProvedorFluxo><Adicionar demo={demo} /></ProvedorFluxo>);
     const html = tela(true);
-    expect(html).toContain(AVISO_IA_DEMO_IMAGENS);
+    expect(html).toContain(AVISO_IA_DEMO_MIDIA);
     expect(html).toContain('aria-label="Tirar foto da nota ou do comprovante"');
     expect(html).toContain('capture="environment"');
-    expect(tela(false)).not.toContain(AVISO_IA_DEMO_IMAGENS);
+    expect(tela(false)).not.toContain(AVISO_IA_DEMO_MIDIA);
+  });
+
+  it("/adicionar: Áudio é um botão ativo (sem \"em breve\") com estado anunciado e rodapé preservado", () => {
+    const html = renderToStaticMarkup(<ProvedorFluxo><Adicionar demo /></ProvedorFluxo>);
+    expect(html).toMatch(/<button type="button" aria-label="Gravar áudio de até 30 segundos" aria-describedby="aviso-ia-demo"/);
+    expect(html).not.toContain("em breve");
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Enviar para a IA");
+    expect(html).toContain("Preencher na mão");
+  });
+
+  it("falha sem áudio (microfone negado ou indisponível) oferece Escrever, não Tentar de novo", () => {
+    const html = renderToStaticMarkup(<AvisoFalha falha={{ mensagem: "x", semAudio: true }} onTentar={nada} podeTentar />);
+    expect(html).toContain("Escrever");
+    expect(html).not.toContain("Tentar de novo");
   });
 
   it("o chat mostra o aviso perto do campo só na demo", () => {

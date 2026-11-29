@@ -5,16 +5,16 @@ import { MENSAGEM_IA_SOMENTE_DEMO } from "@/lib/security/portao-api";
 
 export const AVISO_IA_DEMO =
   "Demonstração: o que você escrever aqui é enviado à IA do Google (plano gratuito). Não escreva dados reais.";
-export const AVISO_IA_DEMO_IMAGENS =
-  "Demonstração: o texto e as imagens que você enviar aqui vão para a IA do Google (plano gratuito). " +
+export const AVISO_IA_DEMO_MIDIA =
+  "Demonstração: o texto, as imagens e os áudios que você enviar aqui vão para a IA do Google (plano gratuito). " +
   "Não envie documento real nem dados reais.";
 
-/** Aviso fixo perto do que vai à IA. Só na demo (mesmo `demo` da FaixaDemo). `imagens`: a tela também envia foto/print. */
-export function AvisoIaDemo({ demo, id, imagens = false }: { demo: boolean; id: string; imagens?: boolean }) {
+/** Aviso fixo perto do que vai à IA. Só na demo (mesmo `demo` da FaixaDemo). `midia`: a tela também envia foto, print e áudio. */
+export function AvisoIaDemo({ demo, id, midia = false }: { demo: boolean; id: string; midia?: boolean }) {
   if (!demo) return null;
   return (
     <p id={id} className="rounded-xl border border-amber-700 bg-amber-100 px-3 py-2 text-sm font-medium text-amber-950 text-pretty">
-      {imagens ? AVISO_IA_DEMO_IMAGENS : AVISO_IA_DEMO}
+      {midia ? AVISO_IA_DEMO_MIDIA : AVISO_IA_DEMO}
     </p>
   );
 }
