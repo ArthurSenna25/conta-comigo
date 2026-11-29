@@ -33,8 +33,9 @@ describe("aviso de envio à IA da demo", () => {
 
   it("/adicionar: Áudio é um botão ativo (sem \"em breve\") com estado anunciado e rodapé preservado", () => {
     const html = renderToStaticMarkup(<ProvedorFluxo><Adicionar demo /></ProvedorFluxo>);
-    expect(html).toMatch(/<button type="button" aria-label="Gravar áudio de até 30 segundos" aria-describedby="aviso-ia-demo"/);
+    expect(html).toMatch(/<button type="button" aria-label="Gravar áudio de até 30 segundos" aria-describedby="aviso-audio aviso-ia-demo"/);
     expect(html).not.toContain("em breve");
+    expect(html).toContain("Grave até 30 s. Ao parar, o áudio vai para a IA do Google (plano gratuito).");
     expect(html).toContain('role="status"');
     expect(html).toContain("Enviar para a IA");
     expect(html).toContain("Preencher na mão");
