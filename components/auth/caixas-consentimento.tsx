@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VERSAO_CONSENTIMENTO } from "@/lib/contracts/auth"; // arquivo direto: o barrel levaria todos os schemas ao bundle
+import { CLASSE_ERRO } from "./campos";
 
 /**
  * Caixas de consentimento (LGPD.md): NÃO pré-marcadas. Termos de Uso e Política de Privacidade são
@@ -7,25 +8,48 @@ import { VERSAO_CONSENTIMENTO } from "@/lib/contracts/auth"; // arquivo direto: 
  * específico: sem ele só o lançamento manual funciona.
  * A versão do texto aceito é VERSAO_CONSENTIMENTO e é gravada junto com o aceite.
  */
-const CLASSE_LINK = "underline underline-offset-2";
+const CLASSE_LINK = "font-semibold underline underline-offset-2";
+const CLASSE_LINHA = "flex min-h-11 cursor-pointer items-start gap-3 py-1 text-[15px] leading-[1.45] font-medium text-t2";
+// Caixa 24px, raio 7, borda 1.5 (04 · Cadastrar). Marcada: --acc com ✓. Inválida: borda --err. Cor sem transição (06).
+const CLASSE_CAIXA =
+  "peer size-6 cursor-pointer appearance-none rounded-[7px] border-[1.5px] border-line-strong bg-transparent " +
+  "checked:border-acc checked:bg-acc aria-[invalid=true]:border-err";
+
+/** Checkbox nativo (mantém name, required e foco) com o desenho do handoff por cima. */
+function Caixa(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <span className="relative mt-px grid size-6 shrink-0">
+      <input type="checkbox" {...props} className={CLASSE_CAIXA} />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        className="pointer-events-none absolute inset-1 hidden stroke-on-acc peer-checked:block"
+        fill="none"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3.5 8.5l3 3 6-7" />
+      </svg>
+    </span>
+  );
+}
 
 function CaixaObrigatoria({ nome, erro, children }: { nome: string; erro?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={nome} className="flex min-h-12 items-start gap-3 text-sm leading-snug">
-        <input
+    <div className="flex flex-col gap-1">
+      <label htmlFor={nome} className={CLASSE_LINHA}>
+        <Caixa
           id={nome}
           name={nome}
-          type="checkbox"
           required
           aria-invalid={erro ? true : undefined}
           aria-describedby={erro ? `${nome}-erro` : undefined}
-          className="mt-0.5 size-6 shrink-0 accent-primary"
         />
         <span>{children}</span>
       </label>
       {erro && (
-        <p id={`${nome}-erro`} className="text-sm text-destructive">
+        <p id={`${nome}-erro`} className={CLASSE_ERRO}>
           {erro}
         </p>
       )}
@@ -35,8 +59,8 @@ function CaixaObrigatoria({ nome, erro, children }: { nome: string; erro?: strin
 
 export function CaixasConsentimento({ erros }: { erros?: Record<string, string> }) {
   return (
-    <fieldset className="flex flex-col gap-4">
-      <legend className="mb-1 text-sm font-medium">Privacidade e termos</legend>
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1 text-sm font-semibold text-t2">Privacidade e termos</legend>
 
       <CaixaObrigatoria nome="aceiteTermosUso" erro={erros?.aceiteTermosUso}>
         Li e aceito os{" "}
@@ -54,16 +78,16 @@ export function CaixasConsentimento({ erros }: { erros?: Record<string, string> 
         .
       </CaixaObrigatoria>
 
-      <label htmlFor="aceiteEnvioIa" className="flex min-h-12 items-start gap-3 text-sm leading-snug">
-        <input id="aceiteEnvioIa" name="aceiteEnvioIa" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-primary" />
+      <label htmlFor="aceiteEnvioIa" className={CLASSE_LINHA}>
+        <Caixa id="aceiteEnvioIa" name="aceiteEnvioIa" />
         <span>
-          <strong className="font-medium">Opcional:</strong> autorizo enviar minhas fotos, áudios e textos à API Gemini,
+          <strong className="font-semibold text-t1">Opcional:</strong> autorizo enviar minhas fotos, áudios e textos à API Gemini,
           do Google, para ler os lançamentos. O tratamento pode ocorrer fora do Brasil. Sem isso, você lança tudo
           manualmente.
         </span>
       </label>
 
-      <p className="text-xs text-muted-foreground">Versão do texto: {VERSAO_CONSENTIMENTO}</p>
+      <p className="text-sm text-t3">Versão do texto: {VERSAO_CONSENTIMENTO}</p>
     </fieldset>
   );
 }

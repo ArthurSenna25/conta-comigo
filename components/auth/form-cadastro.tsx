@@ -2,6 +2,7 @@
 
 import { cadastrar } from "@/actions/auth";
 import { CaixasConsentimento } from "./caixas-consentimento";
+import { CampoSenha } from "./campo-senha";
 import { Aviso, BotaoEnviar, Campo } from "./campos";
 import { useFormularioAcao } from "./use-formulario-acao";
 
@@ -17,16 +18,21 @@ export function FormCadastro() {
         role="status"
         tabIndex={-1}
         ref={(el) => el?.focus()}
-        className="rounded-lg border border-border bg-muted px-3 py-3 text-sm outline-hidden"
+        className="flex gap-3 rounded-xl border border-[oklch(0.84_0.13_160/0.4)] bg-[oklch(0.84_0.13_160/0.10)] p-4 text-[15px] leading-normal outline-hidden"
       >
-        Se o e-mail puder ser cadastrado, você receberá um link de confirmação. Depois de confirmar, entre com
-        seu e-mail e senha.
+        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ok text-sm font-bold text-on-ok">
+          ✓
+        </span>
+        <span>
+          Se o e-mail puder ser cadastrado, você receberá um link de confirmação. Depois de confirmar, entre com
+          seu e-mail e senha.
+        </span>
       </p>
     );
   }
 
   return (
-    <form action={despachar} onSubmit={aoEnviar} noValidate aria-busy={pendente} className="flex flex-col gap-4">
+    <form action={despachar} onSubmit={aoEnviar} noValidate aria-busy={pendente} className="flex flex-col gap-3.5">
       <Campo
         id="email"
         name="email"
@@ -35,23 +41,24 @@ export function FormCadastro() {
         inputMode="email"
         autoComplete="username"
         autoCapitalize="none"
+        placeholder="voce@email.com"
         required
         erro={erro?.campos?.email}
       />
-      <Campo
+      <CampoSenha
         id="senha"
         name="senha"
         rotulo="Senha"
-        type="password"
         autoComplete="new-password"
+        placeholder="Pelo menos 8 caracteres"
         minLength={8}
+        contarMinimo={8}
         required
-        dica="Mínimo de 8 caracteres."
         erro={erro?.campos?.senha}
       />
       <CaixasConsentimento erros={erro?.campos} />
       {erro && <Aviso alerta={!erro.campos}>{erro.mensagem}</Aviso>}
-      <BotaoEnviar pendente={pendente}>Criar conta</BotaoEnviar>
+      <BotaoEnviar pendente={pendente}>Criar minha conta</BotaoEnviar>
     </form>
   );
 }
