@@ -35,7 +35,7 @@ export function escolherProximoPasso({ vazio, faixa, vencimentoDas, hoje, adicio
       tom: "acento",
       selo: "+",
       titulo: "Mande seu primeiro lançamento",
-      subtitulo: "Uma foto de recibo já basta. Toque aqui ou em Adicionar.",
+      subtitulo: "Anote uma venda ou uma despesa. Toque aqui ou em Adicionar.",
       href: "/adicionar",
     };
   }

@@ -116,19 +116,14 @@ function Adicionar() {
       <span className="text-base text-t2">Mande do jeito mais fácil. A IA monta um rascunho e você confere.</span>
       <div className="grid grid-cols-2 gap-3">
         {OPCOES.map(({ nome, icone }) => {
-          const ativo = icone === "escrever"; // como no app: só texto hoje; foto, áudio e print "em breve"
+          const ativo = icone === "escrever"; // destaque só ilustra a opção do exemplo; as quatro existem no app
           return (
             <span
               key={nome}
-              className={`relative flex h-[104px] flex-col items-center justify-center gap-2 rounded-2xl border text-base font-bold ${ativo ? "border-acc bg-[var(--acc-a10)]" : "border-line-strong bg-s1 text-t3"}`}
+              className={`relative flex h-[104px] flex-col items-center justify-center gap-2 rounded-2xl border text-base font-bold ${ativo ? "border-acc bg-[var(--acc-a10)]" : "border-line-strong bg-s1 text-t2"}`}
             >
-              <Image src={`/landing/icone-${icone}.svg`} alt="" width={30} height={30} className={ativo ? "" : "opacity-50"} />
-              <span className={ativo ? "" : "opacity-60"}>{nome}</span>
-              {!ativo && (
-                <span className="absolute -top-2.5 rounded-full border border-line-strong bg-s3 px-2 text-[13px] leading-5 font-bold text-t2">
-                  em breve
-                </span>
-              )}
+              <Image src={`/landing/icone-${icone}.svg`} alt="" width={30} height={30} />
+              <span>{nome}</span>
             </span>
           );
         })}
