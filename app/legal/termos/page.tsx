@@ -26,11 +26,14 @@ export default function PaginaTermos() {
       <section>
         <h2>Confira antes de salvar</h2>
         <p>
-          Na conta de demonstração, o app usa a API Gemini do Google no plano gratuito para sugerir
-          rascunhos com base no texto que você envia e para ajudar nas respostas do chat. A IA pode
-          interpretar o conteúdo errado.
-          Confira o valor, a data e a categoria antes de confirmar o lançamento. Os cálculos do
-          app dependem dos dados que você registra.
+          Na conta de demonstração, a API Gemini do Google, no plano gratuito, sugere rascunhos
+          a partir dos textos que você envia e ajuda a responder as perguntas do chat. Nas opções
+          Foto, Print e Áudio, o Gemini usa a imagem escolhida ou a gravação para sugerir um
+          rascunho.
+        </p>
+        <p>
+          A IA pode interpretar o conteúdo errado. Confira o valor, a data, o tipo e a categoria
+          antes de confirmar o lançamento. Os cálculos do app dependem dos dados que você registra.
         </p>
       </section>
 
@@ -38,9 +41,10 @@ export default function PaginaTermos() {
         <h2>Uso da demonstração</h2>
         <p>
           A conta de demonstração é compartilhada. Outros visitantes podem ver e alterar os
-          lançamentos salvos nela. Use somente dados fictícios ao testar, inclusive na digitação
-          manual e no chat. Não inclua dados pessoais, documentos ou informações confidenciais
-          suas ou de terceiros.
+          lançamentos salvos nela. Use somente exemplos fictícios na digitação manual, no chat,
+          nas fotos, nos prints e nos áudios. Ao gravar, dite um lançamento de exemplo. Evite
+          captar a fala de outras pessoas e mantenha documentos reais e dados pessoais ou
+          confidenciais fora da demonstração.
         </p>
       </section>
 

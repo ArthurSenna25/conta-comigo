@@ -225,8 +225,9 @@ export function Adicionar({ demo }: { demo: boolean }) {
           </button>
           {/* Fora da tela, não `display:none`: o click() programático em input oculto falha em navegadores antigos do iOS. */}
           <input ref={foto} type="file" accept="image/*" capture="environment" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
-          <input ref={print} type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
+          <input ref={print} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={escolherImagem} tabIndex={-1} aria-hidden="true" className="sr-only" />
         </div>
+        <p id="aviso-audio" className="-mt-2 text-[15px] text-t2 text-pretty">{AVISO_AUDIO_ANTES}</p>
         <EstadoGravacao microfone={microfone} />
 
         <div className="flex flex-col gap-1.5">
@@ -343,6 +344,9 @@ export const relogio = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+export const AVISO_AUDIO_ANTES = "Grave até 30 s. Ao parar, o áudio vai para a IA do Google (plano gratuito).";
+export const AVISO_AUDIO_DURANTE = "Ao parar ou aos 30 s, o áudio é enviado à IA. Nada é salvo antes de você confirmar.";
+
 /** Áudio: liga a gravação. Gravando, a tela inteira vira TelaGravando. */
 function OpcaoAudio({ pedindo, onClick, demo }: { pedindo: boolean; onClick: () => void; demo: boolean }) {
   return (
@@ -351,7 +355,7 @@ function OpcaoAudio({ pedindo, onClick, demo }: { pedindo: boolean; onClick: () 
       onClick={onClick}
       disabled={pedindo}
       aria-label="Gravar áudio de até 30 segundos"
-      aria-describedby={demo ? "aviso-ia-demo" : undefined}
+      aria-describedby={demo ? "aviso-audio aviso-ia-demo" : "aviso-audio"}
       className={`${OPCAO} text-t1 active:scale-97 disabled:text-t3`}
     >
       <Mic aria-hidden="true" size={30} className="text-acc-ink" />
@@ -388,6 +392,7 @@ export function TelaGravando({ decorrido, onCancelar, onParar }: { decorrido: nu
           Gravando<span className="sr-only">, até 30 segundos</span>
         </p>
         <p className="num text-[56px] leading-none font-extrabold text-t1">{relogio(decorrido)}</p>
+        <p className="max-w-[34ch] text-[15px] text-t2 text-pretty">{AVISO_AUDIO_DURANTE}</p>
         <div aria-hidden="true" className="flex h-20 items-center gap-1.5">
           {BARRAS.map((altura, i) => (
             <span

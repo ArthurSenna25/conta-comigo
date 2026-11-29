@@ -22,7 +22,7 @@ export default async function PaginaConsentimento() {
         <header className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">Antes de continuar</h1>
           <p className="text-sm text-muted-foreground">
-            Precisamos do seu aceite para guardar seus dados financeiros.
+            Leia os Termos de Uso e a Política de Privacidade para continuar. O envio à IA é opcional.
           </p>
         </header>
         <FormConsentimento />
