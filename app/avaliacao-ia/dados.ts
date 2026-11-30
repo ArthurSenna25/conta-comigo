@@ -16,6 +16,8 @@ export const POR_MODALIDADE = {
 } as const;
 
 export const REPOSITORIO = "https://github.com/ArthurSenna25/conta-comigo";
+export const AVISO_DEMO =
+  "A extração e o chat por IA estão disponíveis somente na conta de demonstração durante a avaliação, por causa do plano gratuito do provedor.";
 export const MODELO = "gemini-3.5-flash-lite";
 
 // Todo resultado abaixo vem de um arquivo versionado do repositório. O teste confere que cada arquivo existe e

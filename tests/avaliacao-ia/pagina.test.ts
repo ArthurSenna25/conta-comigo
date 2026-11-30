@@ -102,6 +102,22 @@ describe("página /avaliacao-ia", () => {
     expect(textoDaPagina).toContain("Avaliação local não é a mesma coisa que a validação integrada no celular");
   });
 
+  it("avisa que a IA só roda na conta de demonstração, no topo e nas limitações", () => {
+    expect(dados.AVISO_DEMO).toContain("somente na conta de demonstração");
+    expect(dados.AVISO_DEMO).toContain("plano gratuito");
+    expect(textoDaPagina.match(/\{AVISO_DEMO\}/g)?.length).toBe(2);
+  });
+
+  it("24 e 25/11: 'respostas válidas' e 'campos corretos', nunca 'casos'", () => {
+    expect(textoDaPagina).toContain("respostas válidas.");
+    expect(textoDaPagina).toContain("campos corretos");
+    expect(textoDaPagina).not.toMatch(/validas\}\/\{TOTAL_EXTRACAO\} casos/);
+  });
+
+  it("não publica que o 6/6 é adicional aos 15 originais (CHAT.md não identifica os casos)", () => {
+    expect(textoDaPagina).not.toMatch(/adicional aos 15/);
+  });
+
   it("não afirma que casos do chat nunca foram ao Gemini", () => {
     expect(textoDaPagina).not.toMatch(/nunca foram|ainda não foram executados/);
   });

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BOTAO } from "@/components/botao";
 import {
   AUDIOS_29_11,
+  AVISO_DEMO,
   CAMPOS_EXTRACAO,
   CHAT_28_11,
   CHAT_DETERMINISTICO,
@@ -62,6 +63,7 @@ export default function PaginaAvaliacaoIa() {
             Como testamos a IA do Conta Comigo, o que deu certo, o que deu errado e o que ainda não foi medido. Todos
             os testes usam dados fictícios.
           </p>
+          <p className="mt-4 rounded-lg border border-line bg-s1 px-4 py-3 font-bold text-t1">{AVISO_DEMO}</p>
 
           <div className="mt-8 grid gap-10 leading-relaxed text-t2 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-t1 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-t1 [&_p+p]:mt-3">
             <section aria-labelledby="titulo-papel">
@@ -125,18 +127,18 @@ export default function PaginaAvaliacaoIa() {
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <Cartao titulo="Rodada das 13h16" fonte={FONTES.historico24}>
                   <p>
-                    {EXTRACAO_24_11_13H16.validas}/{TOTAL_EXTRACAO} casos.
+                    {EXTRACAO_24_11_13H16.validas}/{TOTAL_EXTRACAO} respostas válidas.
                   </p>
                   <p>
-                    {EXTRACAO_24_11_13H16.camposCorretos}/{CAMPOS_EXTRACAO} campos.
+                    {EXTRACAO_24_11_13H16.camposCorretos}/{CAMPOS_EXTRACAO} campos corretos.
                   </p>
                 </Cartao>
                 <Cartao titulo="Rodada das 13h49" fonte={FONTES.historico24}>
                   <p>
-                    {EXTRACAO_24_11_13H49.validas}/{TOTAL_EXTRACAO} casos.
+                    {EXTRACAO_24_11_13H49.validas}/{TOTAL_EXTRACAO} respostas válidas.
                   </p>
                   <p>
-                    {EXTRACAO_24_11_13H49.camposCorretos}/{CAMPOS_EXTRACAO} campos (
+                    {EXTRACAO_24_11_13H49.camposCorretos}/{CAMPOS_EXTRACAO} campos corretos (
                     {percentual(EXTRACAO_24_11_13H49.camposCorretos, CAMPOS_EXTRACAO)}).
                   </p>
                   <p>
@@ -147,10 +149,10 @@ export default function PaginaAvaliacaoIa() {
                 </Cartao>
                 <Cartao titulo="25/11 · rodada das 22h32" fonte={FONTES.estabilidade25}>
                   <p>
-                    {EXTRACAO_25_11.validas}/{TOTAL_EXTRACAO} casos.
+                    {EXTRACAO_25_11.validas}/{TOTAL_EXTRACAO} respostas válidas.
                   </p>
                   <p>
-                    {EXTRACAO_25_11.camposCorretos}/{CAMPOS_EXTRACAO} campos (
+                    {EXTRACAO_25_11.camposCorretos}/{CAMPOS_EXTRACAO} campos corretos (
                     {percentual(EXTRACAO_25_11.camposCorretos, CAMPOS_EXTRACAO)}).
                   </p>
                   <p>Sem retries, respostas 503, respostas 429 ou timeouts.</p>
@@ -236,6 +238,12 @@ export default function PaginaAvaliacaoIa() {
             <section aria-labelledby="titulo-limites">
               <h2 id="titulo-limites">Limitações</h2>
               <ul className="grid list-disc gap-2 pl-5">
+                <li>{AVISO_DEMO}</li>
+                <li>
+                  “Respostas válidas” e “campos corretos” são contagens separadas. Resposta válida é o caso que
+                  terminou com sucesso; campos corretos conta, campo a campo, os valores iguais ao gabarito, e falhas
+                  contam zero.
+                </li>
                 <li>Os testes usam dados, imagens e áudios sintéticos, não documentos de MEIs reais.</li>
                 <li>
                   As amostras são pequenas. O conjunto tem {TOTAL_EXTRACAO} casos de extração e {TOTAL_CHAT} perguntas
