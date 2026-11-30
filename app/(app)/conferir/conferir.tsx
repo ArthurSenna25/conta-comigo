@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { confirmarLancamento } from "@/actions/lancamentos";
+import { CLASSE_DATA } from "@/components/auth/campos";
 import { BOTAO } from "@/components/botao";
 import { ROTULO_CATEGORIA } from "@/components/categoria";
 import { centavosDoTextoColado, formatarSemSimbolo } from "@/components/moeda";
@@ -187,7 +188,7 @@ export function Conferir({ manual, hoje }: ConferirProps) {
                 value={atual.data}
                 onChange={(e) => mudar({ data: e.target.value, dataDuvidosa: false }, "data")}
                 {...aria("data", erros.data)}
-                className={`num h-[52px] w-full min-w-0 rounded-[14px] border px-3 text-base font-semibold text-t1 [color-scheme:dark] ${estado(erros.data, atual.dataDuvidosa)}`}
+                className={`num h-[52px] w-full min-w-0 rounded-[14px] border px-3 text-base font-semibold text-t1 [color-scheme:dark] ${CLASSE_DATA} ${estado(erros.data, atual.dataDuvidosa)}`}
               />
             </Rotulado>
             <fieldset className="flex min-w-0 flex-col gap-1.5">

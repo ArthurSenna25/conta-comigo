@@ -82,7 +82,7 @@ export function GerenciarLancamento({ item, modo, hoje, fechar, concluir }: Prop
       <h2 id="titulo-gerenciar" className="mb-4 text-xl font-bold">
         {removendo ? "Excluir lançamento?" : "Editar lançamento"}
       </h2>
-      <form method="post" onSubmit={aoEnviar} aria-busy={pendente} className="grid gap-4">
+      <form method="post" onSubmit={aoEnviar} aria-busy={pendente} className="grid grid-cols-1 gap-4">
         {removendo ? (
           <p id="aviso-excluir" className="text-t2 break-words">
             O lançamento <strong>“{item.descricao}”</strong> será excluído. Essa ação é permanente.
@@ -126,11 +126,11 @@ function Selecao({ nome, rotulo, valor, opcoes, erro }: {
 }) {
   const id = `edicao-${nome}`;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">{rotulo}</label>
       <select id={id} name={nome} defaultValue={valor} aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? `${id}-erro` : undefined}
-        className="h-12 rounded-lg border border-line-strong bg-s2 px-3 text-base focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-err">
+        className="h-12 w-full min-w-0 rounded-lg border border-line-strong bg-s2 px-3 text-base focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-err">
         {Object.entries(opcoes).map(([chave, label]) => <option key={chave} value={chave}>{label}</option>)}
       </select>
       {erro && <p id={`${id}-erro`} className="text-sm text-err">{erro}</p>}
