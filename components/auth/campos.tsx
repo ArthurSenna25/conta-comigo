@@ -8,6 +8,17 @@ export const CLASSE_ENTRADA =
   "placeholder:text-t3 focus-visible:border-ring focus-visible:shadow-[0_0_0_4px_var(--ring-halo)] focus-visible:outline-none " +
   "aria-[invalid=true]:border-err";
 
+/**
+ * Campo de data no iOS/WebKit: sem isso o controle nativo ignora width/min-width e passa da borda do cartão.
+ * block + max-w-full + appearance-none prendem a caixa; o valor interno perde o min-width que o empurra.
+ * Vale para qualquer input type="date" (Campo usa sozinho; telas com input próprio importam esta classe).
+ * `campo-data` é o gancho do bloco só-iOS de globals.css, que recentraliza o valor na vertical (o `block` daqui
+ * troca o display padrão do WebKit e deixava a data colada no topo).
+ */
+export const CLASSE_DATA =
+  "campo-data block max-w-full appearance-none text-left " +
+  "[&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-date-and-time-value]:text-left";
+
 export const CLASSE_ROTULO = "text-sm font-semibold text-t2";
 export const CLASSE_ERRO = "text-sm font-semibold text-err";
 
@@ -15,7 +26,8 @@ export const CLASSE_ERRO = "text-sm font-semibold text-err";
 export function Campo({ id, rotulo, erro, dica, ...entrada }: CampoProps) {
   const descricoes = [dica ? `${id}-dica` : null, erro ? `${id}-erro` : null].filter(Boolean).join(" ") || undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    // min-w-0: filho de grid/flex não pode crescer além da coluna só porque o campo tem largura intrínseca grande
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className={CLASSE_ROTULO}>
         {rotulo}
       </label>
@@ -24,7 +36,7 @@ export function Campo({ id, rotulo, erro, dica, ...entrada }: CampoProps) {
         id={id}
         aria-invalid={erro ? true : undefined}
         aria-describedby={descricoes}
-        className={CLASSE_ENTRADA}
+        className={entrada.type === "date" ? `${CLASSE_ENTRADA} ${CLASSE_DATA}` : CLASSE_ENTRADA}
       />
       {dica && (
         <p id={`${id}-dica`} className="text-sm text-t3">

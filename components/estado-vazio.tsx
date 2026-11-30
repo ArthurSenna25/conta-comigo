@@ -16,7 +16,7 @@ export function EstadoVazio(props: EstadoVazioProps) {
   }
   return (
     <section className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line-strong px-5 py-8 text-center">
-      <svg aria-hidden="true" viewBox="0 0 200 16" className="mb-2 h-4 w-[200px]">
+      <svg aria-hidden="true" viewBox="0 0 200 16" className="mb-2 h-4 w-[200px] max-w-full">
         <line x1={6} y1={8} x2={194} y2={8} strokeWidth={2} strokeLinecap="round" style={{ stroke: "var(--track)", strokeDasharray: "2 6" }} />
         <circle cx={6} cy={8} r={5} style={{ fill: "var(--ok)" }} />
       </svg>
