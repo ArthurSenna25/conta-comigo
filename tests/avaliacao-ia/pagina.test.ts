@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as dados from "@/app/avaliacao-ia/dados";
 import { metadata } from "@/app/avaliacao-ia/page";
@@ -6,12 +6,12 @@ import { metadata } from "@/app/avaliacao-ia/page";
 const ler = (arquivo: string): { modalidade?: string }[] =>
   JSON.parse(readFileSync(new URL(`./${arquivo}`, import.meta.url), "utf8"));
 
+const raiz = new URL("../../", import.meta.url);
+const textoDaPagina = readFileSync(new URL("app/avaliacao-ia/page.tsx", raiz), "utf8").replace(/\s+/g, " ");
+
 describe("página /avaliacao-ia", () => {
   it("usa a contagem de casos-chat.json", () => {
     expect(dados.TOTAL_CHAT).toBe(ler("casos-chat.json").length);
-    // o 27/27 determinístico documentado precisa cobrir o corpus atual; se o corpus mudar, atualize a fonte
-    expect(dados.CHAT_DETERMINISTICO.total).toBe(dados.TOTAL_CHAT);
-    expect(dados.CHAT_SEM_GEMINI).toBe(dados.TOTAL_CHAT - dados.CHAT_GEMINI_25_11.total);
   });
 
   it("usa a contagem de casos.json por modalidade", () => {
@@ -26,5 +26,51 @@ describe("página /avaliacao-ia", () => {
   it("exporta metadata com title e description", () => {
     expect(metadata.title).toBeTruthy();
     expect(metadata.description).toBeTruthy();
+  });
+
+  it("cada fonte citada existe em docs/handoff/avaliacao-ia", () => {
+    for (const caminho of Object.values(dados.FONTES)) {
+      expect(caminho.startsWith("docs/handoff/avaliacao-ia/")).toBe(true);
+      expect(existsSync(new URL(caminho, raiz)), caminho).toBe(true);
+    }
+  });
+
+  it("24/11: duas rodadas distintas, com os números da nota histórica", () => {
+    expect(dados.EXTRACAO_24_11_13H16).toEqual({ validas: 13, camposCorretos: 69 });
+    expect(dados.EXTRACAO_24_11_13H49).toEqual({
+      validas: 15,
+      camposCorretos: 97,
+      tentativas: 31,
+      retries: 6,
+      http503: 12,
+      http429: 0,
+      timeouts: 4,
+    });
+    expect(dados.CAMPOS_EXTRACAO).toBe(182);
+    expect(dados.TOTAL_EXTRACAO).toBe(25);
+    expect(dados.percentual(97, 182)).toBe("53,3%");
+  });
+
+  it("28 e 29/11: os totais fecham com o consolidado", () => {
+    const { CHAT_28_11, IMAGENS_29_11, AUDIOS_29_11, MIDIAS_29_11_HTTP200, CONSOLIDADO } = dados;
+    expect(CHAT_28_11.http200 + CHAT_28_11.deterministicas).toBe(CHAT_28_11.total);
+    expect(CHAT_28_11.fontesIncorretas).toBe(0);
+    expect(CHAT_28_11.citacoes).toBe(6);
+    expect(IMAGENS_29_11.campos).toBe(28);
+    expect(AUDIOS_29_11.campos).toBe(21);
+    expect(MIDIAS_29_11_HTTP200).toBe(IMAGENS_29_11.aprovados + AUDIOS_29_11.aprovados);
+    expect(CONSOLIDADO.total).toBe(CHAT_28_11.total + IMAGENS_29_11.total + AUDIOS_29_11.total);
+    expect(CONSOLIDADO.aprovados).toBe(CONSOLIDADO.total);
+    expect(CONSOLIDADO.chamadasReais).toBe(CHAT_28_11.http200 + MIDIAS_29_11_HTTP200);
+    expect(CONSOLIDADO.deterministicas).toBe(CHAT_28_11.deterministicas);
+    expect(CONSOLIDADO.campos).toBe(IMAGENS_29_11.campos + AUDIOS_29_11.campos);
+  });
+
+  it("deixa claro que avaliação local não é a validação integrada no celular", () => {
+    expect(textoDaPagina).toContain("Avaliação local não é a mesma coisa que a validação integrada no celular");
+  });
+
+  it("não afirma que casos do chat nunca foram ao Gemini", () => {
+    expect(textoDaPagina).not.toMatch(/nunca foram|ainda não foram executados/);
   });
 });

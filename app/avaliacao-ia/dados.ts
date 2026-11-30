@@ -16,25 +16,56 @@ export const POR_MODALIDADE = {
 } as const;
 
 export const REPOSITORIO = "https://github.com/ArthurSenna25/conta-comigo";
-export const MODELO = "gemini-3.5-flash-lite"; // tests/avaliacao-ia/README.md e lib/ai/README.md
+export const MODELO = "gemini-3.5-flash-lite";
 
-// Resultados que não dá para derivar dos arquivos de casos. Cada um aponta para o documento de origem.
+// Todo resultado abaixo vem de um arquivo de docs/handoff/avaliacao-ia/. O teste confere que cada arquivo existe.
+// Resultado que não esteja nessa pasta não entra aqui.
+const PASTA = "docs/handoff/avaliacao-ia";
+export const FONTES = {
+  historico24: `${PASTA}/NOTA-24-11-RODADAS-HISTORICAS.md`,
+  chat28: `${PASTA}/RELATORIO-28-11-AVALIACAO-REAL-CHAT.md`,
+  midias29: `${PASTA}/RELATORIO-29-11-AVALIACAO-REAL-MIDIAS.md`,
+  consolidado: `${PASTA}/CONSOLIDADO-AVALIACAO-IA.md`,
+} as const;
 
-// tests/avaliacao-ia/README.md, "Resultado medido em 24/11/2026": segundo lote completo.
-export const EXTRACAO_24_11 = { validas: 13, camposCorretos: 69, camposTotais: 182, http503: 11, timeouts: 1 } as const;
+export const CAMPOS_EXTRACAO = 182; // campos esperados dos 25 casos (NOTA-24-11, "Critérios de contagem")
 
-// docs/handoff/RELATORIO-25-11-ESTABILIDADE-IA.md, linha "25/11 22h32" (foto: 66/70, demais 100%).
-export const EXTRACAO_25_11 = { validas: 25, camposCorretos: 178, camposTotais: 182, camposFoto: 66, camposFotoTotais: 70 } as const;
+// NOTA-24-11: duas execuções distintas no mesmo dia (horário de Brasília).
+export const EXTRACAO_24_11_13H16 = { validas: 13, camposCorretos: 69 } as const;
+export const EXTRACAO_24_11_13H49 = {
+  validas: 15,
+  camposCorretos: 97,
+  tentativas: 31,
+  retries: 6,
+  http503: 12,
+  http429: 0,
+  timeouts: 4,
+} as const;
 
-// docs/handoff/RELATORIO-28-11-CHAT-KB-UX.md: 27/27 no gabarito determinístico, sem chamar a IA.
-// O teste de contagem exige que `total` continue igual a TOTAL_CHAT.
-export const CHAT_DETERMINISTICO = { aprovados: 27, total: 27 } as const;
+// RELATORIO-28-11-AVALIACAO-REAL-CHAT: main com o PR #56 incorporado.
+export const CHAT_28_11 = {
+  aprovados: 8,
+  total: 8,
+  http200: 7,
+  deterministicas: 1,
+  citacoes: 6,
+  fontesIncorretas: 0,
+} as const;
 
-// tests/avaliacao-ia/CHAT.md, "Observado em 25/11/2026": lote completo final, corpus daquela data.
-export const CHAT_GEMINI_25_11 = { aprovados: 13, total: 15 } as const;
+// RELATORIO-29-11-AVALIACAO-REAL-MIDIAS.
+export const IMAGENS_29_11 = { aprovados: 2, total: 2, campos: 28 } as const;
+export const AUDIOS_29_11 = { aprovados: 2, total: 2, campos: 21 } as const;
+export const MIDIAS_29_11_HTTP200 = 4;
 
-// tests/avaliacao-ia/CHAT.md, "Observado em 26/11/2026 (perguntas de ouro)": versão anterior da base.
-export const CHAT_GEMINI_26_11 = { aprovados: 6, total: 6 } as const;
+// CONSOLIDADO-AVALIACAO-IA: o "49/49" é só de extração (imagens + áudios); o chat não tem métrica por campo.
+export const CONSOLIDADO = {
+  aprovados: 12,
+  total: 12,
+  chamadasReais: 11,
+  deterministicas: 1,
+  campos: 49,
+} as const;
 
-// Casos que entraram no corpus depois do último lote real (o de 25/11 tinha 15).
-export const CHAT_SEM_GEMINI = TOTAL_CHAT - CHAT_GEMINI_25_11.total;
+export function percentual(parte: number, total: number): string {
+  return `${((parte / total) * 100).toFixed(1).replace(".", ",")}%`;
+}

@@ -3,13 +3,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BOTAO } from "@/components/botao";
 import {
-  CHAT_DETERMINISTICO,
-  CHAT_GEMINI_25_11,
-  CHAT_GEMINI_26_11,
-  CHAT_SEM_GEMINI,
-  EXTRACAO_24_11,
-  EXTRACAO_25_11,
+  AUDIOS_29_11,
+  CAMPOS_EXTRACAO,
+  CHAT_28_11,
+  CONSOLIDADO,
+  EXTRACAO_24_11_13H16,
+  EXTRACAO_24_11_13H49,
+  FONTES,
+  IMAGENS_29_11,
+  MIDIAS_29_11_HTTP200,
   MODELO,
+  percentual,
   POR_MODALIDADE,
   REPOSITORIO,
   TOTAL_CHAT,
@@ -100,72 +104,81 @@ export default function PaginaAvaliacaoIa() {
               </p>
               <p>
                 Há dois testes diferentes, e eles não se misturam: o gabarito determinístico, que não chama a IA, e a
-                execução real no Gemini.
+                execução real no Gemini. Os resultados abaixo são de execuções reais no Gemini. O gabarito
+                determinístico fica de fora desta página e não entra em nenhuma soma.
               </p>
             </section>
 
             <section aria-labelledby="titulo-resultado">
               <h2 id="titulo-resultado">Resultado documentado</h2>
 
-              <h3>Extração: dois lotes completos, mesmos {TOTAL_EXTRACAO} casos</h3>
+              <p className="rounded-lg border border-line bg-s1 px-4 py-3 font-bold text-t1">
+                Todas as avaliações abaixo foram rodadas localmente. Avaliação local não é a mesma coisa que a validação
+                integrada no celular.
+              </p>
+
+              <h3 className="mt-8">Extração, 24/11/2026: duas rodadas distintas</h3>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <Cartao titulo="24/11/2026 · segundo lote completo" fonte="tests/avaliacao-ia/README.md">
+                <Cartao titulo="Rodada das 13h16" fonte={FONTES.historico24}>
                   <p>
-                    {EXTRACAO_24_11.validas} de {TOTAL_EXTRACAO} respostas válidas.
+                    {EXTRACAO_24_11_13H16.validas}/{TOTAL_EXTRACAO} casos.
                   </p>
                   <p>
-                    {EXTRACAO_24_11.camposCorretos} de {EXTRACAO_24_11.camposTotais} campos corretos.
-                  </p>
-                  <p>
-                    Houve {EXTRACAO_24_11.http503} erros HTTP 503 e {EXTRACAO_24_11.timeouts} timeout.
+                    {EXTRACAO_24_11_13H16.camposCorretos}/{CAMPOS_EXTRACAO} campos.
                   </p>
                 </Cartao>
-                <Cartao
-                  titulo="25/11/2026 · lote das 22h32 (Brasília)"
-                  fonte="docs/handoff/RELATORIO-25-11-ESTABILIDADE-IA.md"
-                >
+                <Cartao titulo="Rodada das 13h49" fonte={FONTES.historico24}>
                   <p>
-                    {EXTRACAO_25_11.validas} de {TOTAL_EXTRACAO} respostas válidas.
+                    {EXTRACAO_24_11_13H49.validas}/{TOTAL_EXTRACAO} casos.
                   </p>
                   <p>
-                    {EXTRACAO_25_11.camposCorretos} de {EXTRACAO_25_11.camposTotais} campos corretos. As{" "}
-                    {EXTRACAO_25_11.camposTotais - EXTRACAO_25_11.camposCorretos} divergências foram em fotos (
-                    {EXTRACAO_25_11.camposFoto} de {EXTRACAO_25_11.camposFotoTotais} campos corretos).
+                    {EXTRACAO_24_11_13H49.camposCorretos}/{CAMPOS_EXTRACAO} campos (
+                    {percentual(EXTRACAO_24_11_13H49.camposCorretos, CAMPOS_EXTRACAO)}).
                   </p>
-                  <p>Sem erros 503, 429 ou timeouts nesse lote.</p>
+                  <p>
+                    {EXTRACAO_24_11_13H49.tentativas} tentativas, {EXTRACAO_24_11_13H49.retries} retries,{" "}
+                    {EXTRACAO_24_11_13H49.http503} respostas 503, {EXTRACAO_24_11_13H49.http429} respostas 429 e{" "}
+                    {EXTRACAO_24_11_13H49.timeouts} timeouts.
+                  </p>
                 </Cartao>
               </div>
               <p className="mt-3">
-                Os lotes foram feitos em dias e horários diferentes. O relatório de 25/11 observa que isso não permite
-                isolar o horário como causa da diferença. O custo registrado foi R$ 0 (plano gratuito).
+                São duas execuções separadas, com horários de Brasília diferentes. Os números de uma não substituem os
+                da outra.
               </p>
 
-              <h3 className="mt-8">Chat: dois tipos de teste, sem soma</h3>
+              <h3 className="mt-8">Avaliações finais com IA real, 28 e 29/11/2026</h3>
               <div className="mt-3 grid gap-4">
-                <Cartao
-                  titulo={`Gabarito determinístico: ${CHAT_DETERMINISTICO.aprovados} de ${CHAT_DETERMINISTICO.total}`}
-                  fonte="docs/handoff/RELATORIO-28-11-CHAT-KB-UX.md"
-                >
+                <Cartao titulo="Chat · 28/11, após o PR #56" fonte={FONTES.chat28}>
                   <p>
-                    Isto não é acerto do modelo. Esse teste não chama a IA: ele aplica a seleção esperada de cada caso
-                    e confere o gabarito, as fontes e as regras do servidor.
+                    {CHAT_28_11.aprovados}/{CHAT_28_11.total} casos aprovados: {CHAT_28_11.http200} chamadas HTTP 200
+                    ao Gemini e {CHAT_28_11.deterministicas} resposta determinística, sem chamada externa.
+                  </p>
+                  <p>
+                    {CHAT_28_11.fontesIncorretas} fontes incorretas em {CHAT_28_11.citacoes} citações conferidas.
                   </p>
                 </Cartao>
-                <Cartao
-                  titulo={`Resultado real no Gemini · 25/11/2026: ${CHAT_GEMINI_25_11.aprovados} de ${CHAT_GEMINI_25_11.total} perguntas`}
-                  fonte="tests/avaliacao-ia/CHAT.md"
-                >
+                <Cartao titulo="Mídias · 29/11" fonte={FONTES.midias29}>
                   <p>
-                    Dos dois casos reprovados, um teve HTTP 503 seguido de timeout e o outro citou um trecho a mais,
-                    fora da lista exata de fontes. Nenhuma das respostas renderizadas apresentou afirmação legal sem
-                    fonte.
+                    Imagens: {IMAGENS_29_11.aprovados}/{IMAGENS_29_11.total} casos, {IMAGENS_29_11.campos}/
+                    {IMAGENS_29_11.campos} campos.
                   </p>
+                  <p>
+                    Áudios: {AUDIOS_29_11.aprovados}/{AUDIOS_29_11.total} casos, {AUDIOS_29_11.campos}/
+                    {AUDIOS_29_11.campos} campos.
+                  </p>
+                  <p>{MIDIAS_29_11_HTTP200} respostas HTTP 200.</p>
                 </Cartao>
-                <Cartao
-                  titulo={`Resultado real no Gemini · 26/11/2026: ${CHAT_GEMINI_26_11.aprovados} de ${CHAT_GEMINI_26_11.total} perguntas de ouro`}
-                  fonte="tests/avaliacao-ia/CHAT.md"
-                >
-                  <p>Medido sobre a versão anterior da base de fontes.</p>
+                <Cartao titulo="Consolidado das avaliações finais" fonte={FONTES.consolidado}>
+                  <p>
+                    {CONSOLIDADO.aprovados}/{CONSOLIDADO.total} casos aprovados, sendo {CONSOLIDADO.chamadasReais}{" "}
+                    chamadas reais e {CONSOLIDADO.deterministicas} resposta determinística.
+                  </p>
+                  <p>
+                    {CONSOLIDADO.campos}/{CONSOLIDADO.campos} campos de extração (imagens e áudios). O chat não tem
+                    métrica por campo.
+                  </p>
+                  <p>Zero retries, zero respostas 429, zero respostas 503 e zero timeouts.</p>
                 </Cartao>
               </div>
             </section>
@@ -175,14 +188,18 @@ export default function PaginaAvaliacaoIa() {
               <ul className="grid list-disc gap-2 pl-5">
                 <li>Os testes usam dados, imagens e áudios sintéticos, não documentos de MEIs reais.</li>
                 <li>
-                  As amostras são pequenas: {TOTAL_EXTRACAO} casos de extração e {TOTAL_CHAT} perguntas de chat.
+                  As amostras são pequenas. O conjunto tem {TOTAL_EXTRACAO} casos de extração e {TOTAL_CHAT} perguntas
+                  de chat. As avaliações finais usaram {IMAGENS_29_11.total} imagens, {AUDIOS_29_11.total} áudios e{" "}
+                  {CHAT_28_11.total} perguntas de chat.
                 </li>
                 <li>
-                  {CHAT_SEM_GEMINI} dos {TOTAL_CHAT} casos do chat, os mais novos, ainda não foram executados no
-                  Gemini. Os resultados reais acima foram medidos em versões anteriores do corpus e da base de fontes.
+                  As avaliações foram locais, chamando o provedor de IA diretamente. Elas não substituem a validação
+                  integrada no celular: permissões, captura, envio pela interface e a API publicada têm verificação
+                  própria.
                 </li>
                 <li>
-                  O plano gratuito teve erros 503, timeouts e cota limitada. A disponibilidade variou entre os lotes.
+                  Na rodada das 13h49 de 24/11 houve respostas 503 e timeouts. Nas avaliações finais de 28 e 29/11 não
+                  houve, e isso vale só para essas amostras.
                 </li>
                 <li>A latência do fluxo completo até a confirmação do lançamento não foi medida.</li>
                 <li>A avaliação do chat não mede a disponibilidade do Supabase nem do endpoint em produção.</li>
