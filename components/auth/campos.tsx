@@ -12,9 +12,11 @@ export const CLASSE_ENTRADA =
  * Campo de data no iOS/WebKit: sem isso o controle nativo ignora width/min-width e passa da borda do cartão.
  * block + max-w-full + appearance-none prendem a caixa; o valor interno perde o min-width que o empurra.
  * Vale para qualquer input type="date" (Campo usa sozinho; telas com input próprio importam esta classe).
+ * `campo-data` é o gancho do bloco só-iOS de globals.css, que recentraliza o valor na vertical (o `block` daqui
+ * troca o display padrão do WebKit e deixava a data colada no topo).
  */
 export const CLASSE_DATA =
-  "block max-w-full appearance-none text-left " +
+  "campo-data block max-w-full appearance-none text-left " +
   "[&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-date-and-time-value]:text-left";
 
 export const CLASSE_ROTULO = "text-sm font-semibold text-t2";

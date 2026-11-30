@@ -188,6 +188,18 @@
   .num { font-family: var(--font-manrope), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 }
 
+/*
+ * Campo de data no iOS (CLASSE_DATA em components/auth/campos.tsx): com appearance:none e display:block o valor
+ * fica colado na borda de cima. Só iOS (touch-callout existe só lá); Android e desktop não passam por aqui.
+ * Fora de @layer de propósito: precisa vencer o `block` do utilitário. Altura, padding e fonte seguem os do campo.
+ * Largura/min-width/max-width do #76 ficam como estão. Verificação é visual, num iPhone.
+ */
+@supports (-webkit-touch-callout: none) {
+  input.campo-data { display: flex; align-items: center; }
+  input.campo-data::-webkit-date-and-time-value { margin: 0; text-align: left; min-height: 1lh; }
+  input.campo-data::-webkit-datetime-edit { padding: 0; }
+}
+
 /* Loops e entradas (design/handoff/06-MOVIMENTO.md). Só transform, opacity e stroke-dashoffset. */
 @keyframes cc-spin  { to { transform: rotate(360deg); } }
 @keyframes cc-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
