@@ -63,7 +63,7 @@ export async function abrirDemoDoVisitante(): Promise<Resultado<null>> {
     if (error) throw new Error(`login ${error.code ?? error.status ?? "sem código"}`);
     await gravarLinhasDemo(db, linhasDaDemo(userId));
   } catch (e) {
-    console.error("demo: abertura falhou, desfazendo", e instanceof Error ? e.message : "desconhecido");
+    console.error("demo: abertura falhou, desfazendo", motivo(e));
     await db.auth.signOut({ scope: "local" }).catch(() => undefined);
     // Se não apagar, a conta fica órfã e a limpeza oportunista (12 h) pega.
     await apagarContaDemo(userId).catch(() => false);
