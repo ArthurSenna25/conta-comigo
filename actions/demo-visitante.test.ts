@@ -3,6 +3,7 @@ import { abrirDemoDoVisitante } from "./demo-visitante";
 
 const m = vi.hoisted(() => ({
   getClaims: vi.fn(),
+  getUser: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
   abrirVagaDemo: vi.fn(),
@@ -13,7 +14,7 @@ const m = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db/cliente-servidor", () => ({
   criarClienteServidor: async () => ({
-    auth: { getClaims: m.getClaims, signInWithPassword: m.signInWithPassword, signOut: m.signOut },
+    auth: { getClaims: m.getClaims, getUser: m.getUser, signInWithPassword: m.signInWithPassword, signOut: m.signOut },
   }),
 }));
 vi.mock("@/lib/db/demo-admin", () => ({
@@ -32,6 +33,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   m.getClaims.mockResolvedValue({ data: { claims: { sub: "outro" } } });
+  m.getUser.mockResolvedValue({ data: { user: { id: "vivo" } }, error: null });
   m.abrirVagaDemo.mockResolvedValue(true);
   m.criarUsuarioDemo.mockResolvedValue("u1");
   m.signInWithPassword.mockResolvedValue({ error: null });
@@ -69,6 +71,14 @@ describe("abrirDemoDoVisitante", () => {
     expect(await abrirDemoDoVisitante()).toEqual({ ok: true, dados: null });
     expect(m.abrirVagaDemo).not.toHaveBeenCalled();
     expect(m.criarUsuarioDemo).not.toHaveBeenCalled();
+  });
+
+  it("sessão de demo cuja conta já foi apagada (JWT ainda válido): encerra a sessão morta e abre uma demo nova", async () => {
+    m.getClaims.mockResolvedValue({ data: { claims: { app_metadata: { demo: true } } } });
+    m.getUser.mockResolvedValue({ data: { user: null }, error: { code: "user_not_found" } });
+    expect(await abrirDemoDoVisitante()).toEqual({ ok: true, dados: null });
+    expect(m.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(m.criarUsuarioDemo).toHaveBeenCalledTimes(1);
   });
 
   it("teto cheio: erro amigável e NENHUMA conta criada", async () => {

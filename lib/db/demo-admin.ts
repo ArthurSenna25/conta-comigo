@@ -8,9 +8,11 @@ import { configSupabase } from "./config";
  * de tabela (CLAUDE.md), então perfil, lançamentos e aceites são gravados pelo client do usuário (RLS vale)
  * e saem em cascata quando o usuário é apagado. O Storage NÃO cai em cascata: é limpo aqui.
  *
- * Regra de ouro: nunca apaga uma conta sem `app_metadata.demo === true`, conferido por `getUserById` na hora
- * de apagar (nem a lista de candidatas nem o id recebido bastam). Nada de e-mail, id, senha ou mensagem do
- * Supabase em log ou erro: só códigos.
+ * Regra de ouro: nunca apaga uma conta sem `app_metadata.demo === true` E `demo_visitante === true`, conferidos
+ * por `getUserById` na hora de apagar (nem a lista de candidatas nem o id recebido bastam). A 2ª marca separa as
+ * contas por visitante da conta COMPARTILHADA do seed (scripts/seed-demo.mjs), que também tem `demo: true`:
+ * sem ela, ligar a flag apagaria a demo compartilhada. Nada de e-mail, id, senha ou mensagem do Supabase em
+ * log ou erro: só códigos.
  */
 
 const BUCKET = "documentos";
@@ -37,6 +39,10 @@ export type ParametrosVaga = {
 
 const codigo = (erro: { code?: string; status?: number } | null | undefined) =>
   erro?.code ?? erro?.status ?? "sem código";
+
+/** Demo POR VISITANTE (as duas marcas). A compartilhada do seed só tem `demo`. Só a API admin escreve app_metadata. */
+const ehDemoDoVisitante = (meta: Record<string, unknown> | undefined): boolean =>
+  meta?.demo === true && meta?.demo_visitante === true;
 
 /** Client novo por chamada e sem sessão; a secret key só é lida aqui. Falha fechada se faltar. */
 function clienteAdmin(): SupabaseClient {
@@ -69,9 +75,8 @@ async function apagarSeDemo(admin: SupabaseClient, userId: string): Promise<bool
       console.error("demo-admin: conta não lida", codigo(error));
       return false;
     }
-    // Mesma regra de ehContaDemo (lib/security): lib/db não importa lib/security. Só a API admin escreve app_metadata.
-    if (data.user.app_metadata?.demo !== true) {
-      console.error("demo-admin: conta sem a marca de demo; NÃO apagada");
+    if (!ehDemoDoVisitante(data.user.app_metadata)) {
+      console.error("demo-admin: conta sem a marca de demo por visitante; NÃO apagada");
       return false;
     }
     await limparStorage(admin, userId);
@@ -93,9 +98,10 @@ async function listarDemos(admin: SupabaseClient): Promise<{ id: string; criadoE
     const { data, error } = await admin.auth.admin.listUsers({ page: pagina, perPage: POR_PAGINA });
     if (error) throw new ErroDemoAdmin(`listar ${codigo(error)}`);
     for (const u of data.users) {
-      if (u.app_metadata?.demo === true) demos.push({ id: u.id, criadoEm: Date.parse(u.created_at) });
+      if (ehDemoDoVisitante(u.app_metadata)) demos.push({ id: u.id, criadoEm: Date.parse(u.created_at) });
     }
     if (data.users.length < POR_PAGINA) break;
+    if (pagina === MAX_PAGINAS) console.error("demo-admin: varredura truncada em 1.000 usuários; a contagem subestima");
   }
   return demos;
 }
@@ -109,7 +115,7 @@ export async function criarUsuarioDemo(email: string, senha: string): Promise<st
     email,
     password: senha,
     email_confirm: true,
-    app_metadata: { demo: true },
+    app_metadata: { demo: true, demo_visitante: true },
   });
   if (error || !data.user) throw new ErroDemoAdmin(`criar ${codigo(error)}`);
   return data.user.id;
@@ -133,9 +139,8 @@ export async function abrirVagaDemo(p: ParametrosVaga): Promise<boolean> {
     .filter((d) => agora - d.criadoEm > p.idadeOrfaMs) // data ilegível (NaN) não é órfã: fica
     .sort((a, b) => a.criadoEm - b.criadoEm)
     .slice(0, p.maxPorRodada);
-  let apagadas = 0;
-  for (const orfa of orfas) {
-    if (await apagarSeDemo(admin, orfa.id)) apagadas++;
-  }
+  // Em paralelo (são até 20 contas × 4 idas ao Supabase; em série estouraria o tempo da função). apagarSeDemo não lança.
+  const resultados = await Promise.all(orfas.map((orfa) => apagarSeDemo(admin, orfa.id)));
+  const apagadas = resultados.filter(Boolean).length;
   return demos.length - apagadas < p.maxAtivas;
 }

@@ -17,10 +17,14 @@ const AGORA = Date.parse("2026-11-29T12:00:00Z");
 const HORA = 3_600_000;
 const params = { maxAtivas: 150, idadeOrfaMs: 12 * HORA, maxPorRodada: 20, agora: AGORA };
 
+const DEMO_VISITANTE = { demo: true, demo_visitante: true };
+/** A conta COMPARTILHADA do seed: tem `demo: true`, mas não é de visitante. */
+const DEMO_COMPARTILHADA = { demo: true };
+
 type U = { id: string; app_metadata: Record<string, unknown>; created_at: string };
 const usuario = (id: string, horasAtras: number, demo: boolean): U => ({
   id,
-  app_metadata: demo ? { demo: true } : {},
+  app_metadata: demo ? { demo: true, demo_visitante: true } : {},
   created_at: new Date(AGORA - horasAtras * HORA).toISOString(),
 });
 /** listUsers devolve estas páginas em ordem e, depois, vazio. */
@@ -41,7 +45,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_SECRET_KEY", "segredo-de-teste");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   // por padrão a conta lida na hora de apagar tem a marca (o teste sobrescreve quando precisa)
-  m.getUserById.mockImplementation(async (id: string) => ({ data: { user: { id, app_metadata: { demo: true } } }, error: null }));
+  m.getUserById.mockImplementation(async (id: string) => ({ data: { user: { id, app_metadata: DEMO_VISITANTE } }, error: null }));
   m.deleteUser.mockResolvedValue({ error: null });
   m.list.mockResolvedValue({ data: [], error: null });
   m.remove.mockResolvedValue({ error: null });
@@ -55,7 +59,7 @@ describe("criarUsuarioDemo", () => {
       email: "demo-x@demo.invalid",
       password: "senha-longa",
       email_confirm: true,
-      app_metadata: { demo: true },
+      app_metadata: { demo: true, demo_visitante: true },
     });
     expect(m.createClient).toHaveBeenCalledWith(
       "https://exemplo.supabase.co",
@@ -90,6 +94,15 @@ describe("abrirVagaDemo: limpeza", () => {
     expect(idsApagados()).toEqual(["demo-velha"]);
   });
 
+  it("NUNCA apaga nem conta a demo compartilhada do seed (demo: true sem demo_visitante), mesmo antiga", async () => {
+    paginas([{ ...usuario("compartilhada", 500, false), app_metadata: DEMO_COMPARTILHADA }, usuario("n1", 1, true)]);
+    m.getUserById.mockImplementation(async (id: string) => ({ data: { user: { id, app_metadata: DEMO_COMPARTILHADA } }, error: null }));
+    await expect(abrirVagaDemo({ ...params, maxAtivas: 2 })).resolves.toBe(true); // só n1 conta: 1 < 2
+    expect(m.deleteUser).not.toHaveBeenCalled();
+    await expect(apagarContaDemo("compartilhada")).resolves.toBe(false); // nem pelo caminho do rollback
+    expect(m.deleteUser).not.toHaveBeenCalled();
+  });
+
   it("confere a marca com getUserById na hora de apagar: sem marca, não apaga", async () => {
     paginas([usuario("candidata", 20, true)]);
     m.getUserById.mockResolvedValue({ data: { user: { id: "candidata", app_metadata: {} } }, error: null });
@@ -113,7 +126,7 @@ describe("abrirVagaDemo: limpeza", () => {
     m.list.mockResolvedValueOnce({ data: null, error: { code: "storage_down" } });
     await abrirVagaDemo(params);
     expect(m.remove).toHaveBeenCalledWith(["d2/a.jpg"]); // d2 é a mais velha: apagada primeiro
-    expect(idsApagados()).toEqual(["d2", "d1"]); // falha de Storage em d1 não impediu apagar a conta
+    expect(idsApagados().sort()).toEqual(["d1", "d2"]); // falha de Storage em d1 não impediu apagar a conta (em paralelo: sem ordem)
   });
 
   it("falha ao apagar uma não impede as outras e não conta como vaga liberada", async () => {
@@ -181,7 +194,7 @@ describe("apagarContaDemo (rollback)", () => {
   it("não lança quando a conta não é lida ou não é apagada", async () => {
     m.getUserById.mockResolvedValue({ data: { user: null }, error: { code: "user_not_found" } });
     await expect(apagarContaDemo("x")).resolves.toBe(false);
-    m.getUserById.mockResolvedValue({ data: { user: { id: "x", app_metadata: { demo: true } } }, error: null });
+    m.getUserById.mockResolvedValue({ data: { user: { id: "x", app_metadata: DEMO_VISITANTE } }, error: null });
     m.deleteUser.mockResolvedValue({ error: { code: "falhou" } });
     await expect(apagarContaDemo("x")).resolves.toBe(false);
   });

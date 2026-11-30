@@ -132,9 +132,9 @@ export async function registrarConsentimento(_anterior: Estado<null>, form: Form
 
 /**
  * Encerra só ESTA sessão (scope local); o padrão do Supabase derrubaria o usuário em todos os aparelhos.
- * Demo por visitante: só signOut e landing. NÃO apaga a conta: apagar levaria o `ai_usage` junto (cascade) e
- * zeraria a cota GLOBAL de IA. A conta fica inacessível (a senha aleatória nunca é guardada) e a limpeza
- * oportunista de entrarComoDemo apaga depois de 12 h.
+ * Demo por visitante: só signOut e landing. NÃO apaga a conta: apagar já levaria o `ai_usage` junto (cascade) e
+ * tiraria o uso dela da cota GLOBAL de IA. A conta fica inacessível (a senha aleatória nunca é guardada) e a
+ * limpeza oportunista de entrarComoDemo apaga depois de 12 h (aí o `ai_usage` dela também sai: AMEACAS #26).
  */
 export async function sair(): Promise<void> {
   if (modoMock()) redirect("/");

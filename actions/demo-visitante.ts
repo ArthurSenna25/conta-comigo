@@ -27,9 +27,15 @@ const motivo = (e: unknown) => (e instanceof ErroDemoAdmin ? e.motivo : e instan
  */
 export async function abrirDemoDoVisitante(): Promise<Resultado<null>> {
   const db = await criarClienteServidor();
-  // Já está na demo (duplo clique, recarga): não cria outra conta nem gasta o limite de login do Auth.
+  // Já está na demo (duplo clique, recarga): não cria outra conta nem gasta o limite de login do Auth. As claims
+  // sozinhas não bastam: a limpeza de 12 h pode ter apagado a conta e o JWT segue válido até expirar. Confere que o
+  // usuário ainda existe; senão encerra a sessão morta e abre uma demo nova.
   const { data: atual } = await db.auth.getClaims();
-  if (ehContaDemo(atual?.claims)) return { ok: true, dados: null };
+  if (ehContaDemo(atual?.claims)) {
+    const { data: vivo } = await db.auth.getUser();
+    if (vivo?.user) return { ok: true, dados: null };
+    await db.auth.signOut({ scope: "local" }).catch(() => undefined);
+  }
 
   try {
     const temVaga = await abrirVagaDemo({
