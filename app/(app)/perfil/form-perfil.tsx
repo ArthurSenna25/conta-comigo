@@ -65,9 +65,9 @@ export function FormPerfil({ dados, hoje }: { dados: DadosEditaveis; hoje: strin
       onSubmit={enviar}
       noValidate
       aria-busy={pendente}
-      className="grid gap-5 rounded-2xl border border-line bg-s1 p-4 sm:p-6 [&_:is(input,select,button)]:scroll-mb-[calc(var(--abas-h)+16px)] [&_input:not([type=radio])]:min-w-0 [&_input:not([type=radio])]:w-full"
+      className="grid grid-cols-1 gap-5 rounded-2xl border border-line bg-s1 p-4 sm:p-6 [&_:is(input,select,button)]:scroll-mb-[calc(var(--abas-h)+16px)] [&_input:not([type=radio])]:min-w-0 [&_input:not([type=radio])]:w-full"
     >
-      <fieldset disabled={pendente} className="grid min-w-0 gap-5">
+      <fieldset disabled={pendente} className="grid min-w-0 grid-cols-1 gap-5">
         <legend className="sr-only">Dados do negócio</legend>
         <Campo
           id="nomeNegocio"
@@ -80,7 +80,7 @@ export function FormPerfil({ dados, hoje }: { dados: DadosEditaveis; hoje: strin
           erro={campos?.nomeNegocio && "Informe o nome do negócio (até 80 caracteres)."}
         />
 
-        <fieldset className="grid min-w-0 gap-2">
+        <fieldset className="grid min-w-0 grid-cols-1 gap-2">
           <legend className="mb-1 text-sm font-medium">Atividade do MEI</legend>
           {Object.entries(ROTULO_ATIVIDADE).map(([valor, rotulo]) => (
             <label
@@ -106,7 +106,7 @@ export function FormPerfil({ dados, hoje }: { dados: DadosEditaveis; hoje: strin
         </fieldset>
 
         <div className="grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-3">
-          <div className="grid gap-1.5">
+          <div className="grid min-w-0 gap-1.5">
             <label htmlFor="uf" className="text-sm font-medium">UF</label>
             <select
               ref={seletorUf}
