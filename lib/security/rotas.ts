@@ -12,7 +12,7 @@ export function normalizarCaminho(caminho: string): string {
   return decodificado.replace(/\/+$/, "") || "/";
 }
 
-const PUBLICAS = new Set(["/", "/entrar", "/cadastrar", "/legal"]);
+const PUBLICAS = new Set(["/", "/entrar", "/cadastrar", "/legal", "/avaliacao-ia"]);
 
 /** Allowlist: só estas rotas abrem sem sessão. Rota nova nasce protegida (negar por padrão). */
 export function rotaPublica(caminho: string): boolean {

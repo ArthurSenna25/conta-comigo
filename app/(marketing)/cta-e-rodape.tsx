@@ -84,6 +84,11 @@ export function Rodape() {
             </Link>
           </li>
           <li>
+            <Link href="/avaliacao-ia" className="lp-nav-link rounded-full px-3">
+              Avaliação da IA
+            </Link>
+          </li>
+          <li>
             <SwitchModoLeve />
           </li>
         </ul>
