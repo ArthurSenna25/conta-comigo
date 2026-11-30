@@ -181,8 +181,7 @@
 @layer base {
   * { border-color: var(--border); }
   html, body { background: var(--bg); color: var(--t1); -webkit-font-smoothing: antialiased; }
-  /* Só contenção: os estouros foram corrigidos na raiz (campo de data, valor do herói). clip não cria contêiner de rolagem, então sticky segue valendo; nunca hidden em html/body. */
-  body { font-family: var(--font-figtree), system-ui, sans-serif; overflow-x: clip; }
+  body { font-family: var(--font-figtree), system-ui, sans-serif; }
   a { color: var(--acc-ink); text-underline-offset: 3px; }
   a:hover { opacity: .85; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }

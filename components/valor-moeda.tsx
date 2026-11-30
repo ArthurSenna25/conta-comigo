@@ -23,9 +23,13 @@ const TAMANHO = {
 const CQI_BASE = 15.5;
 const CARACTERES_BASE = 12;
 
-/** Fonte do herói em cqi, para o valor caber inteiro na largura do cartão (nunca corta dígito nem usa reticências). */
+/**
+ * Fonte do herói em cqi, para o valor caber inteiro na largura do cartão (nunca corta dígito nem usa reticências).
+ * O "+ 1" é folga de segurança: dígitos são mais largos que "." e ",", e a fonte de fallback (antes do Figtree/Manrope
+ * carregar) tem outra métrica. Valores de até 11 caracteres seguem em 15,5cqi.
+ */
 export function cqiDoHeroi(texto: string): number {
-  return Math.min(CQI_BASE, (CQI_BASE * CARACTERES_BASE) / texto.length);
+  return Math.min(CQI_BASE, (CQI_BASE * CARACTERES_BASE) / (texto.length + 1));
 }
 
 /** Prefixo do sinal: entrada "+ ", saída "− " (U+2212). Com sinal, o valor é sempre absoluto. */

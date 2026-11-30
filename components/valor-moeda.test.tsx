@@ -18,13 +18,14 @@ describe("ValorMoeda", () => {
     expect(html).toContain("text-ok");
   });
 
-  it("herói: até 12 caracteres mantém 15,5cqi; valores maiores encolhem a fonte para caber inteiros", () => {
-    expect(cqiDoHeroi(textoValor(8_424_000))).toBe(15.5); // R$ 84.240,00
+  it("herói: até 11 caracteres mantém 15,5cqi; valores maiores encolhem a fonte, com 1 caractere de folga", () => {
+    expect(cqiDoHeroi(textoValor(340_200))).toBe(15.5); // R$ 3.402,00 (11 caracteres)
+    expect(cqiDoHeroi(textoValor(8_424_000))).toBeCloseTo((15.5 * 12) / 13); // R$ 84.240,00 (12)
     // R$ 15.105.253,45 (16 caracteres): o texto fica mais largo, a fonte proporcionalmente menor
-    expect(cqiDoHeroi(textoValor(1_510_525_345))).toBeCloseTo((15.5 * 12) / 16);
+    expect(cqiDoHeroi(textoValor(1_510_525_345))).toBeCloseTo((15.5 * 12) / 17);
     expect(cqiDoHeroi(textoValor(1_000_000_000))).toBeLessThan(15.5); // R$ 10.000.000,00
     const html = renderToStaticMarkup(<ValorMoeda centavos={1_510_525_345} tamanho="hero" />);
-    expect(html).toContain("--cqi-hero:11.625");
+    expect(html).toContain("--cqi-hero:10.94");
   });
 
   it("contando, o HTML inicial já traz o valor final para leitor de tela", () => {
