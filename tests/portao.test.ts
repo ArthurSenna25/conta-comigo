@@ -12,6 +12,7 @@ const PUBLICAS = [
   /^app\/\(auth\)\/cadastrar\/page\.tsx$/,
   /^app\/\(marketing\)\//,
   /^app\/legal\//,
+  /^app\/avaliacao-ia\//,
 ];
 
 const norm = (p: string) => p.replaceAll("\\", "/");

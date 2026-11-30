@@ -3,6 +3,7 @@
 **Nível:** N2 (segurança e LGPD reforçadas) · **Fase atual:** telas, engine, IA e landing em paralelo (divisão de 24/11) · **Atualizado:** 26/11/2026
 
 ## Feito
+- Arthur (29/11, `feat/pagina-avaliacao-ia`): página pública `/avaliacao-ia` (estática, contagens lidas de `casos-chat.json` e `casos.json`, resultados com fonte e data), link no rodapé da landing e rota na allowlist pública. Frases a validar com o Gui no PR.
 - Arthur (29/11, `feat/tour-guiado`): tour de 3 dicas no `/painel` (Fio, Adicionar, Chat) no lugar do cartão "Comece por aqui". Recorte medido no DOM e movido por transform, foco preso, Esc pula, foco volta ao título do limite; 1ª vez por aparelho (demo: até pular). "Rever as dicas" reabre. Lógica em `tour-regras.ts` com testes.
 - Frigeri (29/11, revisão): Termos, Privacidade e aceite opcional descrevem o uso de fotos, prints e áudios fictícios na demo, condicionado à liberação dos PRs #61 e #62. A Política explica a permissão do microfone, o envio da gravação ao Gemini e o processamento em memória. A publicação depende da versão dos aceites e da validação da demo. Foto e Print passaram em iPhone e Galaxy A56. Áudio aguarda teste físico.
 - Gui: filtro do chat reconhece perguntas sobre exceder o limite do MEI, busca o trecho verificado de desenquadramento e distingue separação de contas de dúvidas sobre IRPF.
