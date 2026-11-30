@@ -11,7 +11,10 @@ export function FormConsentimento() {
 
   return (
     <form action={despachar} onSubmit={aoEnviar} noValidate aria-busy={pendente} className="flex flex-col gap-4">
-      <CaixasConsentimento erros={erro?.campos} />
+      {/* Cartão sólido do app (03): --card-solid, borda --line, raio 20. */}
+      <div className="rounded-2xl border border-line bg-card-solid p-4">
+        <CaixasConsentimento erros={erro?.campos} />
+      </div>
       {erro && <Aviso alerta={!erro.campos}>{erro.mensagem}</Aviso>}
       <BotaoEnviar pendente={pendente}>Continuar</BotaoEnviar>
     </form>

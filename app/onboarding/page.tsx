@@ -17,15 +17,15 @@ export default async function PaginaOnboarding() {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-t1">
       <FaixaDemo demo={demo} />
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-5 py-8 sm:py-12">
-        <header className="space-y-2">
-          <h1 className="text-3xl leading-tight font-bold">Conte sobre o seu negócio</h1>
-          <p className="text-t2">Com esses dados, o app acompanha seu faturamento e mostra o limite e o DAS do seu MEI.</p>
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 animate-[cc-entra_320ms_var(--ease-cc)_both] flex-col gap-[18px] px-5 pt-6 pb-[34px]">
+        <header className="flex flex-col gap-3">
+          <h1 className="num text-[30px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">Conte sobre o seu negócio</h1>
+          <p className="text-base leading-normal text-t2 text-pretty">Com esses dados, o app acompanha seu faturamento e mostra o limite e o DAS do seu MEI.</p>
         </header>
         {demo ? (
-          <div className="grid gap-4 rounded-2xl border border-line bg-s1 p-4 text-t2">
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-card-solid p-[18px] text-base text-t2">
             <p>O perfil da conta de demonstração já está configurado.</p>
-            <Link href="/painel" className={BOTAO.primario}>Ir para o painel</Link>
+            <Link href="/painel" className={`${BOTAO.primario} w-full`}>Ir para o painel</Link>
           </div>
         ) : (
           <FormOnboarding hoje={hoje} />

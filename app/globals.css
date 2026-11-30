@@ -197,6 +197,8 @@
 /* Fio: parte do zero e termina no valor inline do elemento. */
 @keyframes cc-fio-traco { from { stroke-dashoffset: 100; } }
 @keyframes cc-fio-bola  { from { transform: translateX(0); } }
+/* Entrada de tela do app (04): translateY 14px + opacity .4 → 0/1 em 320ms. */
+@keyframes cc-entra { from { transform: translateY(14px); opacity: .4; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

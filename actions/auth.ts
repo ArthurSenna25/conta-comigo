@@ -11,11 +11,13 @@ import {
 } from "@/lib/contracts";
 import { criarClienteServidor } from "@/lib/db/cliente-servidor";
 import { listarAceites, registrarAceites } from "@/lib/db/consentimento";
+import { demoPorVisitanteLigada } from "@/lib/demo/modelo";
 import { consentimentoVigente, finalidadesDoAceite } from "@/lib/security/acesso";
 import { credenciaisDemo, ehContaDemo } from "@/lib/security/demo";
 import { erroDeAuth } from "@/lib/security/erros-auth";
 import { modoMock } from "@/lib/security/modo-mock";
 import { destinoSeguro } from "@/lib/security/redirecionamento";
+import { abrirDemoDoVisitante } from "./demo-visitante";
 import { exigirAcesso } from "./sessao";
 import { camposDoErro, lerCadastro, lerConsentimento, lerLogin } from "./formularios";
 
@@ -47,6 +49,13 @@ export async function entrar(_anterior: Estado<null>, form: FormData): Promise<E
  */
 export async function entrarComoDemo(): Promise<Estado<null>> {
   if (modoMock()) redirect("/painel");
+
+  // Flag DEMO_POR_VISITANTE=1: conta descartável por visitante. Desligada, segue o fluxo compartilhado abaixo, idêntico.
+  if (demoPorVisitanteLigada(process.env.DEMO_POR_VISITANTE)) {
+    const aberta = await abrirDemoDoVisitante();
+    if (!aberta.ok) return aberta;
+    redirect("/painel");
+  }
 
   const indisponivel: Resultado<never> = {
     ok: false,
@@ -121,10 +130,18 @@ export async function registrarConsentimento(_anterior: Estado<null>, form: Form
   redirect("/painel");
 }
 
-/** Encerra só ESTA sessão (scope local); o padrão do Supabase derrubaria o usuário em todos os aparelhos. */
+/**
+ * Encerra só ESTA sessão (scope local); o padrão do Supabase derrubaria o usuário em todos os aparelhos.
+ * Demo por visitante: só signOut e landing. NÃO apaga a conta: apagar já levaria o `ai_usage` junto (cascade) e
+ * tiraria o uso dela da cota GLOBAL de IA. A conta fica inacessível (a senha aleatória nunca é guardada) e a
+ * limpeza oportunista de entrarComoDemo apaga depois de 12 h (aí o `ai_usage` dela também sai: AMEACAS #26).
+ */
 export async function sair(): Promise<void> {
   if (modoMock()) redirect("/");
   const db = await criarClienteServidor();
+  // getClaims só com a flag ligada: desligada, o caminho é exatamente o de antes.
+  const demoDoVisitante =
+    demoPorVisitanteLigada(process.env.DEMO_POR_VISITANTE) && ehContaDemo((await db.auth.getClaims()).data?.claims);
   await db.auth.signOut({ scope: "local" });
-  redirect("/entrar");
+  redirect(demoDoVisitante ? "/" : "/entrar");
 }
