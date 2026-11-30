@@ -101,6 +101,6 @@ describe("consentimento: finalidades e versão", () => {
 
   it("versão do texto é uma data ISO (ex.: 2026-11-26)", () => {
     expect(VERSAO_CONSENTIMENTO).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(VERSAO_CONSENTIMENTO).toBe("2026-11-29");
+    expect(VERSAO_CONSENTIMENTO).toBe("2026-11-30");
   });
 });

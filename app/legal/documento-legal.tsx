@@ -32,8 +32,10 @@ export function DocumentoLegal({ titulo, resumo, outroDocumento, children }: Doc
 
           <aside aria-label="Status do documento" className="mt-6 rounded-lg border border-warn/40 bg-warn/10 px-4 py-3">
             <p className="text-sm leading-relaxed text-t2">
-              <strong className="text-warn">PENDENTE de aprovação.</strong>{" "}
-              Esta é a versão para revisão. A data de vigência será informada após a aprovação.
+              <strong className="text-t1">
+                Vigência a partir de <time dateTime="2026-11-30">30/11/2026</time>.
+              </strong>{" "}
+              Documento do Conta Comigo elaborado para o Hack Brasil 2026. Não substitui revisão jurídica profissional.
             </p>
           </aside>
 
