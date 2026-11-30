@@ -18,10 +18,10 @@ export default async function PaginaConsentimento() {
   return (
     <div className="flex min-h-dvh flex-col">
       <FaixaDemo demo={demo} />
-      <main className="mx-auto flex w-full flex-1 max-w-sm flex-col justify-center gap-6 px-5 py-10">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">Antes de continuar</h1>
-          <p className="text-sm text-muted-foreground">
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 animate-[cc-entra_320ms_var(--ease-cc)_both] flex-col gap-[18px] px-5 pt-6 pb-[34px]">
+        <header className="flex flex-col gap-3">
+          <h1 className="num text-[30px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">Antes de continuar</h1>
+          <p className="text-base leading-normal text-t2 text-pretty">
             Leia os Termos de Uso e a Política de Privacidade para continuar. O envio à IA é opcional.
           </p>
         </header>
