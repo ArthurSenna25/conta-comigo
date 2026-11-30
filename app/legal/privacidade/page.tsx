@@ -12,6 +12,7 @@ const regulamentoAnpd =
   "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024";
 const direitosAnpd = "https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares";
 const termosGemini = "https://aistudio.google.com/docs/terms#data-use-unpaid";
+const privacidadeGoogle = "https://policies.google.com/privacy?hl=pt-BR#enforcement";
 
 export default function PaginaPrivacidade() {
   return (
@@ -41,8 +42,15 @@ export default function PaginaPrivacidade() {
           no banco de dados. O histórico do chat fica na página durante a conversa.
         </p>
         <p>
-          <strong className="text-warn">PENDENTE.</strong> O período máximo de retenção dos
-          comprovantes e dos registros de aceite ainda precisa ser confirmado.
+          As contas de demonstração são temporárias. Contas com mais de 12 horas ficam elegíveis
+          para remoção automática, feita quando novos visitantes entram na demonstração, sem prazo
+          garantido de exclusão imediata. Os lançamentos fictícios e os registros de uso da IA
+          dessas contas são removidos junto com a conta.
+        </p>
+        <p>
+          A documentação do projeto indica São Paulo para o Supabase. As regiões usadas em produção
+          pelo Supabase e pela Vercel ainda não foram confirmadas. O Conta Comigo ainda não definiu
+          o prazo máximo de retenção dos comprovantes e dos registros de aceite.
         </p>
       </section>
 
@@ -78,9 +86,9 @@ export default function PaginaPrivacidade() {
           conteúdo. Use somente exemplos fictícios na demonstração.
         </p>
         <p>
-          <strong className="text-warn">PENDENTE.</strong> Os países de destino e as garantias de
-          transferência internacional precisam ser confirmados antes de habilitar o envio de dados
-          reais à IA.
+          Não confirmamos os países em que o Gemini processa esse conteúdo. As garantias para
+          uma eventual transferência internacional de dados pessoais ainda não foram definidas
+          neste protótipo.
         </p>
       </section>
 
@@ -108,11 +116,12 @@ export default function PaginaPrivacidade() {
 
       <section>
         <h2>Fontes</h2>
-        <p className="text-t3">Consultadas em <time dateTime="2026-11-29">29/11/2026</time>.</p>
+        <p className="text-t3">Consultadas em <time dateTime="2026-11-30">30/11/2026</time>.</p>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li><a href={lgpd} className="underline">Lei nº 13.709/2018 (LGPD), arts. 7º, 8º, 9º, 18 e 33</a></li>
           <li><a href={regulamentoAnpd} className="underline">Resolução CD/ANPD nº 19/2024</a></li>
           <li><a href={termosGemini} className="underline">Termos da API Gemini para serviços gratuitos</a></li>
+          <li><a href={privacidadeGoogle} className="underline">Política de Privacidade do Google e seu processamento internacional</a></li>
         </ul>
       </section>
     </DocumentoLegal>

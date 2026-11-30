@@ -4,7 +4,7 @@ import { z } from "zod";
  * Versão do texto de Termos, Privacidade e envio à IA que o usuário aceita.
  * Mudou o texto em app/legal = mudar aqui: quem aceitou outra versão precisa aceitar de novo.
  */
-export const VERSAO_CONSENTIMENTO = "2026-11-29";
+export const VERSAO_CONSENTIMENTO = "2026-11-30";
 
 /** Mesmos valores do CHECK de `consentimentos.finalidade` (docs/DADOS.md). */
 export const FinalidadeConsentimento = z.enum(["termos_uso", "privacidade", "envio_ia"]);

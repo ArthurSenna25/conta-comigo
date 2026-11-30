@@ -40,8 +40,10 @@ export default function PaginaTermos() {
       <section>
         <h2>Uso da demonstração</h2>
         <p>
-          A conta de demonstração é compartilhada. Outros visitantes podem ver e alterar os
-          lançamentos salvos nela. Use somente exemplos fictícios na digitação manual, no chat,
+          Cada visitante que toca em “Ver demonstração” recebe uma conta própria e temporária,
+          com dados fictícios. Os lançamentos criados ficam só nessa conta e não aparecem para
+          outros visitantes. Ao tocar em “Sair”, a sessão é encerrada, mas a conta não é apagada
+          na hora. Use somente exemplos fictícios na digitação manual, no chat,
           nas fotos, nos prints e nos áudios. Ao gravar, dite um lançamento de exemplo. Evite
           captar a fala de outras pessoas e mantenha documentos reais e dados pessoais ou
           confidenciais fora da demonstração.
