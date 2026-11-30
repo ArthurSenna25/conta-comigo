@@ -42,6 +42,12 @@ export default function PaginaPrivacidade() {
           no banco de dados. O histórico do chat fica na página durante a conversa.
         </p>
         <p>
+          As contas de demonstração são temporárias. Contas com mais de 12 horas ficam elegíveis
+          para remoção automática, feita quando novos visitantes entram na demonstração, sem prazo
+          garantido de exclusão imediata. Os lançamentos fictícios e os registros de uso da IA
+          dessas contas são removidos junto com a conta.
+        </p>
+        <p>
           A documentação do projeto indica São Paulo para o Supabase. As regiões usadas em produção
           pelo Supabase e pela Vercel ainda não foram confirmadas. O Conta Comigo ainda não definiu
           o prazo máximo de retenção dos comprovantes e dos registros de aceite.
