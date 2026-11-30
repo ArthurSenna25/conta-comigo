@@ -6,9 +6,13 @@ import {
   AUDIOS_29_11,
   CAMPOS_EXTRACAO,
   CHAT_28_11,
+  CHAT_DETERMINISTICO,
+  CHAT_GEMINI_25_11,
+  CHAT_GEMINI_26_11,
   CONSOLIDADO,
   EXTRACAO_24_11_13H16,
   EXTRACAO_24_11_13H49,
+  EXTRACAO_25_11,
   FONTES,
   IMAGENS_29_11,
   MIDIAS_29_11_HTTP200,
@@ -104,8 +108,8 @@ export default function PaginaAvaliacaoIa() {
               </p>
               <p>
                 Há dois testes diferentes, e eles não se misturam: o gabarito determinístico, que não chama a IA, e a
-                execução real no Gemini. Os resultados abaixo são de execuções reais no Gemini. O gabarito
-                determinístico fica de fora desta página e não entra em nenhuma soma.
+                execução real no Gemini. Na seção de resultados, o teste automatizado aparece num bloco próprio, no
+                fim, e nunca entra na soma das avaliações com IA real.
               </p>
             </section>
 
@@ -117,7 +121,7 @@ export default function PaginaAvaliacaoIa() {
                 integrada no celular.
               </p>
 
-              <h3 className="mt-8">Extração, 24/11/2026: duas rodadas distintas</h3>
+              <h3 className="mt-8">Extração com IA real, 24 e 25/11/2026: três rodadas distintas</h3>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <Cartao titulo="Rodada das 13h16" fonte={FONTES.historico24}>
                   <p>
@@ -141,11 +145,43 @@ export default function PaginaAvaliacaoIa() {
                     {EXTRACAO_24_11_13H49.timeouts} timeouts.
                   </p>
                 </Cartao>
+                <Cartao titulo="25/11 · rodada das 22h32" fonte={FONTES.estabilidade25}>
+                  <p>
+                    {EXTRACAO_25_11.validas}/{TOTAL_EXTRACAO} casos.
+                  </p>
+                  <p>
+                    {EXTRACAO_25_11.camposCorretos}/{CAMPOS_EXTRACAO} campos (
+                    {percentual(EXTRACAO_25_11.camposCorretos, CAMPOS_EXTRACAO)}).
+                  </p>
+                  <p>Sem retries, respostas 503, respostas 429 ou timeouts.</p>
+                </Cartao>
               </div>
               <p className="mt-3">
-                São duas execuções separadas, com horários de Brasília diferentes. Os números de uma não substituem os
-                da outra.
+                São execuções separadas, com horários de Brasília diferentes. Os números de uma não substituem os das
+                outras.
               </p>
+
+              <h3 className="mt-8">Chat com IA real, histórico de 25 e 26/11/2026</h3>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <Cartao titulo="25/11 · lote completo" fonte={FONTES.chatHistorico}>
+                  <p>
+                    {CHAT_GEMINI_25_11.aprovados}/{CHAT_GEMINI_25_11.total} perguntas aprovadas, com o corpus daquela
+                    data.
+                  </p>
+                  <p>
+                    Dos casos reprovados, um teve HTTP 503 seguido de timeout e outro citou um trecho a mais, fora da
+                    lista exata de fontes.
+                  </p>
+                </Cartao>
+                <Cartao titulo="26/11 · perguntas de ouro" fonte={FONTES.chatHistorico}>
+                  <p>
+                    {CHAT_GEMINI_26_11.aprovados}/{CHAT_GEMINI_26_11.total} perguntas aprovadas:{" "}
+                    {CHAT_GEMINI_26_11.chamadasHttp200} chamadas HTTP 200 e {CHAT_GEMINI_26_11.respostasLocais} resposta
+                    local, sem chamada ao Gemini.
+                  </p>
+                  <p>Medido sobre a revisão anterior da base de fontes. Não soma com o lote de 25/11.</p>
+                </Cartao>
+              </div>
 
               <h3 className="mt-8">Avaliações finais com IA real, 28 e 29/11/2026</h3>
               <div className="mt-3 grid gap-4">
@@ -181,6 +217,20 @@ export default function PaginaAvaliacaoIa() {
                   <p>Zero retries, zero respostas 429, zero respostas 503 e zero timeouts.</p>
                 </Cartao>
               </div>
+
+              <h3 className="mt-8">Teste automatizado do chat, sem IA</h3>
+              <div className="mt-3 grid gap-4">
+                <Cartao
+                  titulo={`Gabarito determinístico: ${CHAT_DETERMINISTICO.aprovados}/${CHAT_DETERMINISTICO.total} casos`}
+                  fonte={`${FONTES.chatKbUx28} e ${FONTES.testeChat}`}
+                >
+                  <p>
+                    Isto é um teste automatizado, não acerto do modelo. Ele não chama a IA: aplica a seleção esperada
+                    de cada caso e confere o gabarito, as fontes e as regras do servidor. Não entra em nenhuma soma
+                    das avaliações com IA real acima.
+                  </p>
+                </Cartao>
+              </div>
             </section>
 
             <section aria-labelledby="titulo-limites">
@@ -196,6 +246,10 @@ export default function PaginaAvaliacaoIa() {
                   As avaliações foram locais, chamando o provedor de IA diretamente. Elas não substituem a validação
                   integrada no celular: permissões, captura, envio pela interface e a API publicada têm verificação
                   própria.
+                </li>
+                <li>
+                  Os resultados do chat de 25 e 26/11 foram medidos em versões anteriores do corpus e da base de
+                  fontes. Só a avaliação de 28/11 usa a base posterior ao PR #56.
                 </li>
                 <li>
                   Na rodada das 13h49 de 24/11 houve respostas 503 e timeouts. Nas avaliações finais de 28 e 29/11 não

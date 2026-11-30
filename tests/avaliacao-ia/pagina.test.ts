@@ -28,11 +28,43 @@ describe("página /avaliacao-ia", () => {
     expect(metadata.description).toBeTruthy();
   });
 
-  it("cada fonte citada existe em docs/handoff/avaliacao-ia", () => {
+  it("cada fonte citada existe no repositório", () => {
     for (const caminho of Object.values(dados.FONTES)) {
-      expect(caminho.startsWith("docs/handoff/avaliacao-ia/")).toBe(true);
       expect(existsSync(new URL(caminho, raiz)), caminho).toBe(true);
     }
+  });
+
+  it("cada número publicado aparece no arquivo de origem", () => {
+    const conteudo = (caminho: string): string => readFileSync(new URL(caminho, raiz), "utf8").replace(/\s+/g, " ");
+    const esperado: [string, string[]][] = [
+      [dados.FONTES.historico24, ["13/25", "69/182", "15/25", "97/182", "| 31 |", "13:16:51", "13:49:46"]],
+      [dados.FONTES.estabilidade25, ["| 25/11 22h32 | 25/25 (100,0%)", "178/182 (97,8%)"]],
+      [dados.FONTES.chatHistorico, ["**13 de 15**", "**6 de 6**", "5 chamadas HTTP 200", "uma resposta local"]],
+      [dados.FONTES.chatKbUx28, ["27/27 casos no gabarito determinístico"]],
+      [dados.FONTES.chat28, ["Aprovação 8/8", "7 chamadas reais", "zero fontes incorretas"]],
+      [dados.FONTES.midias29, ["28/28", "21/21"]],
+      [dados.FONTES.consolidado, ["12/12", "49/49", "zero retries"]],
+    ];
+    for (const [caminho, trechos] of esperado) {
+      const texto = conteudo(caminho).toLowerCase();
+      for (const trecho of trechos) expect(texto, `${caminho}: ${trecho}`).toContain(trecho.toLowerCase());
+    }
+  });
+
+  it("25/11 e chat histórico: números da página batem com as fontes", () => {
+    expect(dados.EXTRACAO_25_11).toEqual({ validas: 25, camposCorretos: 178 });
+    expect(dados.percentual(178, 182)).toBe("97,8%");
+    expect(dados.CHAT_GEMINI_25_11).toEqual({ aprovados: 13, total: 15 });
+    expect(dados.CHAT_GEMINI_26_11).toEqual({ aprovados: 6, total: 6, chamadasHttp200: 5, respostasLocais: 1 });
+    expect(dados.CHAT_GEMINI_26_11.chamadasHttp200 + dados.CHAT_GEMINI_26_11.respostasLocais).toBe(
+      dados.CHAT_GEMINI_26_11.total,
+    );
+  });
+
+  it("o 27/27 determinístico cobre o corpus atual e fica fora das somas com IA real", () => {
+    expect(dados.CHAT_DETERMINISTICO).toEqual({ aprovados: 27, total: 27 });
+    expect(dados.CHAT_DETERMINISTICO.total).toBe(dados.TOTAL_CHAT);
+    expect(textoDaPagina).toContain("Teste automatizado do chat, sem IA");
   });
 
   it("24/11: duas rodadas distintas, com os números da nota histórica", () => {

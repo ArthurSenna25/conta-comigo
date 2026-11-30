@@ -18,14 +18,18 @@ export const POR_MODALIDADE = {
 export const REPOSITORIO = "https://github.com/ArthurSenna25/conta-comigo";
 export const MODELO = "gemini-3.5-flash-lite";
 
-// Todo resultado abaixo vem de um arquivo de docs/handoff/avaliacao-ia/. O teste confere que cada arquivo existe.
-// Resultado que não esteja nessa pasta não entra aqui.
+// Todo resultado abaixo vem de um arquivo versionado do repositório. O teste confere que cada arquivo existe e
+// que o número aparece nele. Resultado sem origem versionada não entra aqui.
 const PASTA = "docs/handoff/avaliacao-ia";
 export const FONTES = {
   historico24: `${PASTA}/NOTA-24-11-RODADAS-HISTORICAS.md`,
   chat28: `${PASTA}/RELATORIO-28-11-AVALIACAO-REAL-CHAT.md`,
   midias29: `${PASTA}/RELATORIO-29-11-AVALIACAO-REAL-MIDIAS.md`,
   consolidado: `${PASTA}/CONSOLIDADO-AVALIACAO-IA.md`,
+  estabilidade25: "docs/handoff/RELATORIO-25-11-ESTABILIDADE-IA.md",
+  chatHistorico: "tests/avaliacao-ia/CHAT.md",
+  chatKbUx28: "docs/handoff/RELATORIO-28-11-CHAT-KB-UX.md",
+  testeChat: "tests/avaliacao-ia/chat.test.ts",
 } as const;
 
 export const CAMPOS_EXTRACAO = 182; // campos esperados dos 25 casos (NOTA-24-11, "Critérios de contagem")
@@ -41,6 +45,19 @@ export const EXTRACAO_24_11_13H49 = {
   http429: 0,
   timeouts: 4,
 } as const;
+
+// RELATORIO-25-11-ESTABILIDADE-IA, linha "25/11 22h32": 25/25 e 178/182 (97,8%), sem retries, 503, 429 ou timeouts.
+export const EXTRACAO_25_11 = { validas: 25, camposCorretos: 178 } as const;
+
+// tests/avaliacao-ia/CHAT.md, "Observado em 25/11/2026": lote completo com o prompt final, corpus daquela data.
+export const CHAT_GEMINI_25_11 = { aprovados: 13, total: 15 } as const;
+
+// tests/avaliacao-ia/CHAT.md, "Observado em 26/11/2026 (perguntas de ouro)": revisão anterior da base de fontes.
+export const CHAT_GEMINI_26_11 = { aprovados: 6, total: 6, chamadasHttp200: 5, respostasLocais: 1 } as const;
+
+// docs/handoff/RELATORIO-28-11-CHAT-KB-UX.md, "Testes e próximos passos": 27/27 no gabarito determinístico.
+// É teste automatizado (tests/avaliacao-ia/chat.test.ts), não chama a IA. O teste da página exige total == TOTAL_CHAT.
+export const CHAT_DETERMINISTICO = { aprovados: 27, total: 27 } as const;
 
 // RELATORIO-28-11-AVALIACAO-REAL-CHAT: main com o PR #56 incorporado.
 export const CHAT_28_11 = {
