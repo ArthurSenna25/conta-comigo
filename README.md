@@ -2,7 +2,7 @@
 
 Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2026**. Na aplicação web mobile-first, o painel mostra o limite anual do MEI, o DAS e alertas. O chat cita as fontes quando disponíveis.
 
-Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O áudio é capturado e processado temporariamente, sem persistência pelo aplicativo. A imagem só é persistida no Storage quando enviada explicitamente como anexo na confirmação. O Gemini Free é restrito à demonstração com dados fictícios; não fazemos promessa sobre a retenção do provedor.
+Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O áudio é capturado e processado temporariamente, sem persistência pelo aplicativo. A imagem enviada para leitura também é descartada antes da confirmação; no app, uma imagem só é persistida no Storage quando enviada explicitamente como anexo na confirmação. O Gemini Free é restrito à demonstração com dados fictícios; não fazemos promessa sobre a retenção do provedor.
 
 A demonstração oferece uma sessão isolada por visitante, iniciada com dados limpos a cada novo acesso, quando `DEMO_POR_VISITANTE=1`. Sem essa configuração, utiliza a conta compartilhada de demonstração.
 

@@ -3,12 +3,12 @@ import { FioCurto } from "@/components/landing/simbolos";
 const CARTOES = [
   {
     titulo: "Seus dados, seus direitos",
-    texto: "Pedidos de exclusão de dados são tratados conforme a LGPD.",
+    texto: "Pedidos de exclusão podem ser feitos por e-mail; o consentimento é registrado por versão.",
     ponta: 20,
   },
   {
     titulo: "Nenhum lançamento sem sua confirmação",
-    texto: "Cada lançamento passa pelos seus olhos antes de entrar. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho; o áudio não é armazenado pelo aplicativo; nenhum lançamento é salvo sem sua confirmação. Dá para descartar o rascunho antes de confirmar e conferir tudo em Lançamentos.",
+    texto: "Cada lançamento passa pelos seus olhos antes de entrar. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho; o áudio é capturado e processado temporariamente, sem persistência pelo aplicativo; uma imagem só é persistida quando enviada explicitamente como anexo na confirmação. Nenhum lançamento é salvo sem sua confirmação. Dá para descartar o rascunho antes de confirmar e conferir tudo em Lançamentos.",
     ponta: 40,
   },
   {
@@ -64,8 +64,8 @@ export const PERGUNTAS = [
     "A IA calcula meu imposto?",
     "Não. A IA só lê o que você manda e monta um rascunho. Limite e DAS são calculados pelo código do app, com regras fixas.",
   ],
-  ["Algo é salvo sem eu ver?", "Nenhum lançamento é salvo sem sua confirmação. Antes disso você pode descartar o rascunho, e depois confere tudo em Lançamentos. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho. O áudio não é armazenado pelo aplicativo e, na demonstração, a imagem enviada à IA também não."],
-  ["Posso apagar meus dados?", "O pedido de exclusão de dados é tratado conforme a LGPD. Ainda não há botão de exclusão no app."],
+  ["Algo é salvo sem eu ver?", "Nenhum lançamento é salvo sem sua confirmação. Antes disso você pode descartar o rascunho, e depois confere tudo em Lançamentos. O texto, a imagem ou o áudio que você envia vai à IA do Google (plano gratuito) para montar o rascunho. O áudio é capturado e processado temporariamente, sem persistência pelo aplicativo; na demonstração, a imagem enviada para leitura também é descartada antes da confirmação. Uma imagem só é persistida quando enviada explicitamente como anexo na confirmação."],
+  ["Posso apagar meus dados?", "Peça a exclusão por e-mail, conforme o procedimento descrito em Contato. Ainda não há botão de exclusão no app."],
   [
     "Substitui meu contador?",
     "Não. O Conta Comigo organiza a papelada do dia a dia e explica as regras do MEI. Para decisões maiores, fale com um contador.",
