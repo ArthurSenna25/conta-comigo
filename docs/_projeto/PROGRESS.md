@@ -3,6 +3,12 @@
 **Nível:** N2 (segurança e LGPD reforçadas) · **Fase atual:** telas, engine, IA e landing em paralelo (divisão de 24/11) · **Atualizado:** 26/11/2026
 
 ## Feito
+- Arthur (12/12, `feat/site-geo-2`): GEO, 4 commits atômicos.
+  - Meta description única em `(marketing)/seo.ts` (132 caracteres, teste ≤160 em `seo.test.ts`) usada no layout e na home; `authors` = Equipe É os D.
+  - JSON-LD: `Organization` (name, url, `sameAs` só o repositório; sem logo, rating nem preço).
+  - Seção de estado: "Feito pela equipe É os D (PUC Campinas)" + `<time dateTime="2026-12-12">`; contagem de testes 1.084 em 83 arquivos (`pnpm test`).
+  - FAQ: pergunta como `<h3>` dentro do `<summary>` (visual idêntico, 390px conferido). Ressalva: alguns leitores de tela tratam o conteúdo do `<summary>` como texto do botão, então o `<h3>` pode não aparecer na lista de títulos.
+  - TL;DR: o hero já tem resumo curto abaixo do H1 ("Na demonstração, escreva ou mande foto, print ou áudio... a IA monta o rascunho. Você confere, e o app calcula seu limite anual e o DAS."). Não alterei hero/landing (do Murilo).
 - Arthur (12/12, `feat/site-seo-geo`): SEO/GEO do site, commits atômicos.
   - Metadata (`metadataBase`, canonical, Open Graph, Twitter) em `layout.tsx`/`page.tsx`; JSON-LD SoftwareApplication + FAQPage em `(marketing)/json-ld.tsx` (texto puro, `<` escapado, sem rating nem preço; `PERGUNTAS` agora exportada).
   - `robots.ts` (bloqueia `/api` e rotas autenticadas; IA liberada) e `sitemap.ts` (5 páginas públicas). Termos e Privacidade perderam o `noindex` para constarem no sitemap.

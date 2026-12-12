@@ -84,7 +84,7 @@ export function Perguntas() {
           {PERGUNTAS.map(([pergunta, resposta], i) => (
             <details key={pergunta} name="faq" open={i === 0} className="lp-faq">
               <summary className="flex min-h-[60px] items-center justify-between gap-4 py-3.5 text-[clamp(17px,1.5vw,20px)] md:min-h-[72px] md:gap-5 md:py-4 leading-[1.35] font-bold">
-                {pergunta}
+                <h3 className="m-0 text-[length:inherit] leading-[inherit] font-[inherit]">{pergunta}</h3>
                 <span
                   aria-hidden="true"
                   className="lp-faq-icone grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-xl font-medium text-acc-ink"

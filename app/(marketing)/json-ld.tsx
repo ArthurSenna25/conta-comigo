@@ -17,6 +17,12 @@ const dados = {
         "Assistente de papelada para MEI: a IA monta o rascunho do lançamento a partir de texto, foto, print ou áudio, você confirma e o código do app calcula o limite anual do MEI e o DAS.",
     },
     {
+      "@type": "Organization",
+      name: "Conta Comigo",
+      url: SITE_URL,
+      sameAs: ["https://github.com/ArthurSenna25/conta-comigo"],
+    },
+    {
       "@type": "FAQPage",
       mainEntity: PERGUNTAS.map(([pergunta, resposta]) => ({
         "@type": "Question",

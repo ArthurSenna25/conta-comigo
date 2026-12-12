@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { DESCRICAO } from "./(marketing)/seo";
 import { figtree, manrope } from "./fonts";
 import "./globals.css";
 
 const SITE_URL = "https://conta-comigo-tau.vercel.app";
-const DESCRICAO =
-  "Mande texto, foto, print ou áudio do que entrou ou saiu: a IA monta o rascunho, você confirma e o código do app calcula seu limite anual do MEI e o DAS.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Conta Comigo · Assistente de papelada para MEI",
   description: DESCRICAO,
+  authors: [{ name: "Equipe É os D" }],
   openGraph: {
     type: "website",
     locale: "pt_BR",
