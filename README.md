@@ -16,12 +16,17 @@ Fora de escopo: emitir nota ou DAS, integração gov.br, Open Finance, app nativ
 Requisitos: Node 24 e pnpm 12 (`corepack enable`).
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.local   # preencha só localmente; nunca versione
-pnpm dev                     # http://localhost:3000
+NEXT_PUBLIC_USE_MOCKS=true pnpm dev  # http://localhost:3000
 ```
 
 Comandos: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm check` (tudo) · `pnpm build`.
+
+Com `NEXT_PUBLIC_USE_MOCKS=true` em desenvolvimento, é possível abrir as páginas públicas e testar o painel, lançamentos e respostas da IA usando fixtures locais, sem credenciais reais do Supabase ou Gemini. O modo mock não valida autenticação real, RLS, Storage, integração com o Gemini, limites de produção ou dados persistidos no banco; ele só funciona em desenvolvimento ou teste.
+
+## Dependências externas
+Em produção, o Supabase fornece autenticação, banco e Storage; o Gemini processa as entradas da IA e responde ao chat. Os nomes das variáveis necessárias estão em [.env.example](.env.example); não versione valores. A separação entre as camadas está descrita em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Variáveis de ambiente (só os nomes)
 `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` · `SUPABASE_SECRET_KEY` (só servidor) · `AI_PROVIDER` · `AI_API_KEY` · `AI_DAILY_BUDGET_CENTS` · `NEXT_PUBLIC_USE_MOCKS`
