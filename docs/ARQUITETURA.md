@@ -12,7 +12,7 @@ Monólito modular Next.js (App Router) + Supabase, deploy na Vercel. Decisões e
 
 ```mermaid
 flowchart LR
-  mei([MEI no celular]) -->|foto, áudio, texto, chat| app[Conta Comigo<br/>PWA Next.js na Vercel]
+  mei([MEI no celular]) -->|foto, áudio, texto, chat| app[Conta Comigo<br/>aplicação web Next.js na Vercel]
   app -->|auth, Postgres, Storage| supa[(Supabase)]
   app -->|extração e chat<br/>só servidor| ia[Provedor de IA]
   app -.->|link, sem integração| pgmei[Portal do Empreendedor / PGMEI]

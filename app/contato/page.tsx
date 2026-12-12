@@ -29,8 +29,8 @@ export default function PaginaContato() {
         <h2>Pedir exclusão dos seus dados (LGPD)</h2>
         <p>
           Envie um e-mail para o endereço acima com o assunto “Exclusão de dados”, usando o mesmo
-          e-mail da sua conta. Informe se também quer acesso ou correção. Respondemos em até 15 dias,
-          respeitados os prazos legais aplicáveis. Ainda não há botão de exclusão dentro do app.
+          e-mail da sua conta. Informe se também quer acesso ou correção. Responderemos em até 15 dias,
+          conforme a LGPD. Ainda não há botão de exclusão dentro do app.
         </p>
         <p>
           Detalhes sobre quais dados são usados estão na <Link href="/legal/privacidade">Política de Privacidade</Link>.

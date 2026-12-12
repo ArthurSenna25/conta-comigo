@@ -8,7 +8,7 @@
 
 ## A1. Resumo
 
-**O que é:** app web mobile-first (PWA) que funciona como assistente contábil e financeiro com IA para MEIs, autônomos e pequenos comércios. O usuário envia **foto de nota, áudio, print de vendas ou texto**; a IA transforma em **lançamentos em rascunho**; o usuário **confirma**; um **motor de regras determinístico** calcula limite do MEI, DAS e alertas; um **chat** responde dúvidas com base legal citada.
+**O que é:** aplicação web mobile-first que funciona como assistente contábil e financeiro com IA para MEIs, autônomos e pequenos comércios. O usuário envia **foto de nota, áudio, print de vendas ou texto**; a IA transforma em **lançamentos em rascunho**; o usuário **confirma**; um **motor de regras determinístico** calcula limite do MEI, DAS e alertas; um **chat** responde dúvidas com base legal citada.
 
 **Prazo:** entrega 30/11 às 23h59 (confirmar no regulamento). Freeze de código em 29/11 às 18h.
 
@@ -46,7 +46,7 @@
 **Estilo:** monólito modular em camadas (kit §05). Um único deploy, fronteiras claras por pasta.
 
 ```
-Navegador (PWA mobile-first)
+Navegador (aplicação web mobile-first)
    |
    v
 Next.js na Vercel

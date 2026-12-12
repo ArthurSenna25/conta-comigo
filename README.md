@@ -1,10 +1,10 @@
 # Conta Comigo
 
-Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2026**. No app web mobile-first (PWA), o painel mostra o limite anual do MEI, o DAS e alertas. O chat cita as fontes quando disponíveis.
+Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2026**. Na aplicação web mobile-first, o painel mostra o limite anual do MEI, o DAS e alertas. O chat cita as fontes quando disponíveis.
 
-Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O aplicativo processa as imagens e os áudios temporariamente e não armazena esses arquivos após o processamento. O Gemini Free é restrito à demonstração com dados fictícios. O tratamento pelo Google segue os termos do serviço gratuito.
+Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O áudio é capturado e processado temporariamente, sem persistência pelo aplicativo. A imagem enviada para leitura também é descartada antes da confirmação; no app, uma imagem só é persistida no Storage quando enviada explicitamente como anexo na confirmação. O Gemini Free é restrito à demonstração com dados fictícios; não fazemos promessa sobre a retenção do provedor.
 
-A demonstração oferece uma sessão isolada por visitante, iniciada com dados limpos a cada novo acesso.
+A demonstração oferece uma sessão isolada por visitante, iniciada com dados limpos a cada novo acesso, quando `DEMO_POR_VISITANTE=1`. Sem essa configuração, utiliza a conta compartilhada de demonstração.
 
 > Os cálculos fiscais e financeiros são feitos pela engine determinística e testada em `lib/engine`.
 
@@ -16,12 +16,17 @@ Fora de escopo: emitir nota ou DAS, integração gov.br, Open Finance, app nativ
 Requisitos: Node 24 e pnpm 12 (`corepack enable`).
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.local   # preencha só localmente; nunca versione
-pnpm dev                     # http://localhost:3000
+NEXT_PUBLIC_USE_MOCKS=true pnpm dev  # http://localhost:3000
 ```
 
 Comandos: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm check` (tudo) · `pnpm build`.
+
+Com `NEXT_PUBLIC_USE_MOCKS=true` em desenvolvimento, é possível abrir as páginas públicas e testar o painel, lançamentos e respostas da IA usando fixtures locais, sem credenciais reais do Supabase ou Gemini. O modo mock não valida autenticação real, RLS, Storage, integração com o Gemini, limites de produção ou dados persistidos no banco; ele só funciona em desenvolvimento ou teste.
+
+## Dependências externas
+Em produção, o Supabase fornece autenticação, banco e Storage; o Gemini processa as entradas da IA e responde ao chat. Os nomes das variáveis necessárias estão em [.env.example](.env.example); não versione valores. A separação entre as camadas está descrita em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Variáveis de ambiente (só os nomes)
 `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` · `SUPABASE_SECRET_KEY` (só servidor) · `AI_PROVIDER` · `AI_API_KEY` · `AI_DAILY_BUDGET_CENTS` · `NEXT_PUBLIC_USE_MOCKS`

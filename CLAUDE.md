@@ -2,7 +2,7 @@
 @docs/00-TRIAGEM-E-PROFUNDIDADE.md
 
 ## Contexto
-App web mobile-first (PWA) de assistente contábil e financeiro com IA para MEIs. O MEI envia foto, áudio ou texto, a IA extrai o lançamento em rascunho, o MEI confirma, e o app mostra limite anual do MEI, DAS e alertas, com chat que cita a fonte. Hack Brasil 2026: prazo **30/11 23h59**, **freeze 29/11 18h**.
+Aplicação web mobile-first de assistente contábil e financeiro com IA para MEIs. O MEI envia foto, áudio ou texto, a IA extrai o lançamento em rascunho, o MEI confirma, e o app mostra limite anual do MEI, DAS e alertas, com chat que cita a fonte. Hack Brasil 2026: prazo **30/11 23h59**, **freeze 29/11 18h**.
 Nível: **N2 com segurança e LGPD reforçadas** (triagem em `docs/_projeto/PRODUCT.md`). Dado financeiro e pessoal de MEI: tratar como sensível.
 
 ## Comandos (pnpm; Windows + PowerShell 5.1, sem `&&`)

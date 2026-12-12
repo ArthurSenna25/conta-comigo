@@ -5,7 +5,7 @@ import { Celular } from "@/components/landing/celular";
 import { BotaoExperimente } from "@/components/landing/experimente/botao-experimente";
 import { FioCurto } from "@/components/landing/simbolos";
 
-const GARANTIAS = ["Nenhum lançamento é salvo sem sua confirmação", "IA opcional", "Dados tratados conforme a LGPD"];
+const GARANTIAS = ["Nenhum lançamento é salvo sem sua confirmação", "IA opcional", "Consentimento versionado e exclusão sob pedido"];
 
 /** CTAs: no celular, coluna de botões da mesma largura; a partir de 640px, linha centralizada. */
 export const GRUPO_CTA =

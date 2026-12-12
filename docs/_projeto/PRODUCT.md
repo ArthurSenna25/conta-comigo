@@ -5,7 +5,7 @@
 3. **Público/persona:** MEI com pouca familiaridade contábil, usa o celular. Objeção: medo de errar imposto e de entregar dados financeiros.
 4. **Proposta de valor:** a IA organiza; o motor de regras calcula. Cada resposta do chat cita a fonte.
 5. **Entrega:** login · envio de foto, áudio e texto · lançamentos em rascunho com confirmação · dashboard com limite do MEI e DAS · alertas · chat com fonte.
-6. **Premissas:** web mobile-first (PWA); banco e auth no Supabase; Zod em toda fronteira; IA com orçamento diário.
+6. **Premissas:** aplicação web mobile-first; banco e auth no Supabase; Zod em toda fronteira; IA com orçamento diário.
 7. **Fora de escopo (Won't):** emitir nota ou DAS, integração gov.br, Open Finance, app nativo.
 
 — N2+ —

@@ -3,7 +3,7 @@
 Modelagem rápida (Shostack, 4 perguntas) + STRIDE enxuto. Nível: ASVS 5.0 L1; **L2** em auth, dado financeiro e upload.
 
 ## 1. O que estamos construindo?
-PWA onde o MEI envia foto/áudio/texto; a IA (provedor externo, só no servidor) devolve rascunhos; o usuário confirma; o `lib/engine` calcula limite, DAS e alertas; um chat responde com fontes de `kb/`. Dados: perfil do negócio, lançamentos financeiros, imagens de notas (podem ter CPF/CNPJ de terceiros). Ver `ARQUITETURA.md` e `DADOS.md`.
+Aplicação web mobile-first onde o MEI envia foto/áudio/texto; a IA (provedor externo, só no servidor) devolve rascunhos; o usuário confirma; o `lib/engine` calcula limite, DAS e alertas; um chat responde com fontes de `kb/`. Dados: perfil do negócio, lançamentos financeiros, imagens de notas (podem ter CPF/CNPJ de terceiros). Ver `ARQUITETURA.md` e `DADOS.md`.
 
 ## 2. O que pode dar errado? 3. O que faremos?
 
