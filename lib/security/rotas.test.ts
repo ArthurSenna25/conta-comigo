@@ -20,7 +20,7 @@ describe("normalizarCaminho: como o Next enxerga a rota", () => {
 });
 
 describe("rotaPublica: allowlist; tudo o mais exige login", () => {
-  it.each(["/", "/entrar", "/cadastrar", "/entrar/", "/%65ntrar", "/legal", "/legal/termos", "/legal/privacidade/", "/avaliacao-ia"])(
+  it.each(["/", "/entrar", "/cadastrar", "/entrar/", "/%65ntrar", "/legal", "/legal/termos", "/legal/privacidade/", "/avaliacao-ia", "/contato"])(
     "%s é pública",
     (caminho) => {
       expect(rotaPublica(caminho)).toBe(true);
