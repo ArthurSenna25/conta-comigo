@@ -46,7 +46,7 @@ export function CtaFinal() {
           Conta comigo para a papelada.
         </h2>
         <p className="lp-corpo relative max-w-[520px]">
-          Crie sua conta em um minuto, ou teste agora com dados de exemplo.
+          Crie sua conta ou teste agora com dados de exemplo.
         </p>
         <div className={`relative ${GRUPO_CTA}`}>
           <span className="lp-borda-conica flex sm:inline-flex" data-movimento="borda-conica">
