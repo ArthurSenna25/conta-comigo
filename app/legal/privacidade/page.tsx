@@ -4,7 +4,6 @@ import { DocumentoLegal } from "@/app/legal/documento-legal";
 export const metadata: Metadata = {
   title: "Política de Privacidade · Conta Comigo",
   description: "Saiba quais dados o Conta Comigo usa, para que servem e o que acontece se você autorizar o uso da IA.",
-  robots: { index: false, follow: true },
 };
 
 const lgpd = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm";

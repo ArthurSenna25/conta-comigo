@@ -4,7 +4,6 @@ import { DocumentoLegal } from "@/app/legal/documento-legal";
 export const metadata: Metadata = {
   title: "Termos de Uso · Conta Comigo",
   description: "Entenda como funciona o Conta Comigo, quais são os limites da ferramenta e como usar a demonstração.",
-  robots: { index: false, follow: true },
 };
 
 export default function PaginaTermos() {
