@@ -1,6 +1,6 @@
 # Conta Comigo
 
-Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2026**. No app web mobile-first (PWA), o painel mostra o limite anual do MEI, o DAS e alertas. O chat cita as fontes quando disponíveis.
+Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2026**. Na aplicação web mobile-first, o painel mostra o limite anual do MEI, o DAS e alertas. O chat cita as fontes quando disponíveis.
 
 Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O aplicativo processa as imagens e os áudios temporariamente e não armazena esses arquivos após o processamento. O Gemini Free é restrito à demonstração com dados fictícios. O tratamento pelo Google segue os termos do serviço gratuito.
 
