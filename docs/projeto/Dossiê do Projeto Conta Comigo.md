@@ -18,7 +18,7 @@
 
 **Problema.** MEIs e donos de lojinha misturam conta pessoal e do negócio, guardam nota na gaveta, esquecem o DAS, estouram o limite de faturamento sem perceber, não sabem se podem pegar um empréstimo e não acompanham as mudanças da lei. Contador custa caro.
 
-**Solução.** Um app web mobile-first (PWA) onde a pessoa **manda foto de nota, áudio, print de vendas ou texto** e a IA registra tudo, mostra a saúde financeira, avisa prazos e riscos e responde dúvidas com base legal citada.
+**Solução.** Uma aplicação web mobile-first onde a pessoa **manda foto de nota, áudio, print de vendas ou texto** e a IA registra tudo, mostra a saúde financeira, avisa prazos e riscos e responde dúvidas com base legal citada.
 
 **Frase do pitch:** "Todo pequeno comerciante merece um contador e um CFO no bolso, sem pagar como se fosse uma empresa grande."
 

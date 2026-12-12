@@ -4,7 +4,7 @@ Pasta do **time**. O pacote visual do Claude Design fica em `design/handoff/` e 
 Depois deste arquivo, leia o seu: [ARTHUR.md](ARTHUR.md) · [FRIGERI.md](FRIGERI.md) · [MURILO.md](MURILO.md).
 
 ## O projeto em 5 linhas
-1. Conta Comigo: app web mobile-first (PWA) para MEI organizar receitas e despesas.
+1. Conta Comigo: aplicação web mobile-first para MEI organizar receitas e despesas.
 2. O MEI manda foto, áudio, print ou texto; a IA monta um **rascunho**; o MEI confere e confirma.
 3. O painel mostra o limite anual do MEI, o próximo DAS e alertas; o chat responde citando a fonte.
 4. **A IA nunca calcula imposto.** Quem calcula é `lib/engine` (puro e testado).
