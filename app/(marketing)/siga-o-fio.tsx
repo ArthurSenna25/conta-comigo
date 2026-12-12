@@ -1,4 +1,5 @@
-import { Celular, type TelaCelular } from "@/components/landing/celular";
+import { CelularAdiado } from "@/components/landing/celular-adiado";
+import type { TelaCelular } from "@/components/landing/celular";
 
 const PASSOS: { kicker: string; titulo: string; texto: string; tela: TelaCelular }[] = [
   {
@@ -81,7 +82,7 @@ export function SigaOFio() {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[170%] max-w-[700px] -translate-1/2 rounded-full [background:radial-gradient(closest-side,oklch(0.60_0.14_240/0.28),transparent)]"
                 />
-                <Celular tela={p.tela} className="celular-passo" />
+                <CelularAdiado tela={p.tela} className="celular-passo" />
               </div>
             </li>
           ))}

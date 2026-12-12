@@ -6,7 +6,7 @@ import { OCIOSO_MAX_MS } from "./fio3d-limites";
  * Quem chama garante os gates (podeMontarFio3d); aqui só se garante que nada pesa no LCP e que nada
  * quebra a página: qualquer falha vira console.warn e a landing segue só com o Fio SVG.
  */
-function aoFicarOcioso(tarefa: () => void): () => void {
+export function agendarOcioso(tarefa: () => void): () => void {
   let cancelar = () => {};
   const agendar = () => {
     if (typeof window.requestIdleCallback === "function") {
@@ -37,7 +37,7 @@ export function ligarFio3d(): () => void {
     desmontar?.();
     desmontar = null;
   };
-  const cancelarEspera = aoFicarOcioso(() => {
+  const cancelarEspera = agendarOcioso(() => {
     import("./fio3d")
       .then(({ montarFio3d }) => {
         if (ativo) desmontar = montarFio3d(parar);

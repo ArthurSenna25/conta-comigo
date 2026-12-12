@@ -14,6 +14,7 @@ import {
   type BarraExemplo,
 } from "@/components/landing/limite-exemplo";
 import { formatarCentavos } from "@/components/moeda";
+import { agendarOcioso } from "./fio3d-ligar";
 import { useEstatico } from "./preferencias";
 
 const COR: Record<NivelFio, string> = { folga: "var(--ok)", atencao: "var(--warn)", estourou: "var(--err)" };
@@ -38,34 +39,37 @@ export function LimiteVivo({ barras }: { barras: readonly BarraExemplo[] }) {
 
   useEffect(() => {
     const el = raiz.current;
-    if (estatico || !el) return;
+    if (estatico || !el || !window.matchMedia("(min-width: 1280px) and (pointer: fine)").matches) return;
     let ativo = true;
     let desligar = () => {};
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (!ativo) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const desenho = ligarDesenho(el, barras);
-      const aplicar = (p: number) => {
-        desenho.aplicar(p);
-        setCheios(mesesCheios(p, n));
-      };
-      const gatilho = ScrollTrigger.create({
-        trigger: el,
-        start: `top ${LIMITE_INICIO_PCT}%`,
-        end: `bottom ${LIMITE_FIM_PCT}%`,
-        onUpdate: (s) => aplicar(s.progress),
-        onRefresh: (s) => aplicar(s.progress),
-      });
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-      setVivo(true);
-      desligar = () => {
-        gatilho.kill();
-        desenho.limpar();
-      };
-    }).catch((erro: unknown) => console.warn("[movimento] O limite segue estático.", erro));
+    const cancelar = agendarOcioso(() => {
+      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+        if (!ativo) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const desenho = ligarDesenho(el, barras);
+        const aplicar = (p: number) => {
+          desenho.aplicar(p);
+          setCheios(mesesCheios(p, n));
+        };
+        const gatilho = ScrollTrigger.create({
+          trigger: el,
+          start: `top ${LIMITE_INICIO_PCT}%`,
+          end: `bottom ${LIMITE_FIM_PCT}%`,
+          onUpdate: (s) => aplicar(s.progress),
+          onRefresh: (s) => aplicar(s.progress),
+        });
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+        setVivo(true);
+        desligar = () => {
+          gatilho.kill();
+          desenho.limpar();
+        };
+      }).catch((erro: unknown) => console.warn("[movimento] O limite segue estático.", erro));
+    });
     return () => {
       ativo = false;
+      cancelar();
       desligar();
       setVivo(false);
       setCheios(n);
@@ -81,7 +85,6 @@ export function LimiteVivo({ barras }: { barras: readonly BarraExemplo[] }) {
   return (
     <div ref={raiz} data-movimento="limite-vivo" className="flex flex-col gap-[clamp(12px,2.2vh,24px)]">
       <div
-        aria-hidden="true"
         data-movimento="odometro"
         className="num relative isolate flex items-baseline gap-[clamp(8px,1vw,16px)] text-[clamp(44px,8vw,124px)] leading-none font-extrabold tracking-[-0.04em]"
       >
@@ -101,7 +104,7 @@ export function LimiteVivo({ barras }: { barras: readonly BarraExemplo[] }) {
         )}
       </div>
 
-      <div aria-hidden="true">
+      <div>
         <svg viewBox="0 0 1000 40" className="block h-auto w-full overflow-visible">
           <line x1={0} y1={20} x2={909} y2={20} strokeWidth={2} strokeLinecap="round" style={{ stroke: "var(--track)" }} />
           <line x1={727} y1={8} x2={727} y2={32} strokeWidth={1.5} style={{ stroke: "var(--t3)" }} />
@@ -120,8 +123,8 @@ export function LimiteVivo({ barras }: { barras: readonly BarraExemplo[] }) {
           <circle data-movimento="limite-bola" cx={0} cy={20} r={9} transform={`translate(${ponta * 10} 0)`} style={{ fill: cor }} />
         </svg>
         <div className="num relative mt-2 h-[22px] text-sm font-semibold text-t3">
-          <span className="absolute left-0">R$ 0</span>
-          <span className="absolute left-[72.7%] -translate-x-1/2">80%</span>
+          <span className="absolute left-0">R$ 0</span>{" "}
+          <span className="absolute left-[72.7%] -translate-x-1/2">80%</span>{" "}
           <span className="absolute left-[90.9%] -translate-x-1/2 whitespace-nowrap text-t2">R$ 81 mil</span>
         </div>
       </div>
@@ -148,7 +151,6 @@ function Barras({ barras }: { barras: readonly BarraExemplo[] }) {
   const ultima = barras[barras.length - 1];
   return (
     <div
-      aria-hidden="true"
       data-movimento="limite-barras"
       className="relative mt-12 grid h-[110px] grid-cols-11 gap-[clamp(4px,0.8vw,12px)] md:h-[130px] xl:h-[180px]"
     >

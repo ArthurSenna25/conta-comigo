@@ -120,19 +120,18 @@ function CartaoFlutuante({ lado, rotulo, valor, rodape, fio = false }: CartaoFlu
       : "right-[5%] top-[170px] w-[260px] [transform:rotateY(-22deg)_rotateZ(4deg)]";
   return (
     <div
-      aria-hidden="true"
       data-movimento="parallax abertura"
       data-speed={lado === "esquerda" ? "0.18" : "0.24"}
       className={`absolute hidden [transform-style:preserve-3d] xl:block ${posicao}`}
     >
       <div data-movimento="tilt" className="lp-vidro flex flex-col gap-2.5 rounded-3xl p-5 text-left">
         <div className="flex justify-between text-sm text-t2">
-          <span>{rotulo}</span>
+          <span>{rotulo}</span>{" "}
           <span className="text-t3">exemplo</span>
         </div>
         <span className="num text-[30px] font-extrabold tracking-[-0.02em]">{valor}</span>
         {fio && (
-          <svg viewBox="0 0 240 12" className="h-auto w-full">
+          <svg aria-hidden="true" viewBox="0 0 240 12" className="h-auto w-full">
             <line x1={2} y1={6} x2={218} y2={6} strokeWidth={2} strokeLinecap="round" style={{ stroke: "var(--track)" }} />
             <line x1={2} y1={6} x2={92} y2={6} strokeWidth={3} strokeLinecap="round" style={{ stroke: "var(--ok)" }} />
             <circle cx={92} cy={6} r={4.5} style={{ fill: "var(--ok)" }} />

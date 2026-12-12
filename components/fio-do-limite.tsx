@@ -125,9 +125,9 @@ function Legenda({ limiteCentavos }: { limiteCentavos: number }) {
     </span>
   );
   return (
-    <div aria-hidden="true" className="num relative h-5 text-sm font-medium text-t3">
-      <span className="absolute left-0">R$ 0</span>
-      {marca(`${(0.8 / ESCALA) * 100}%`, "80%")}
+    <div className="num relative h-5 text-sm font-medium text-t3">
+      <span className="absolute left-0">R$ 0</span>{" "}
+      {marca(`${(0.8 / ESCALA) * 100}%`, "80%")} {" "}
       {marca(`${(1 / ESCALA) * 100}%`, formatarCompacto(limiteCentavos))}
     </div>
   );
