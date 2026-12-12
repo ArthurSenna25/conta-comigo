@@ -4,7 +4,7 @@ Assistente contábil e financeiro com IA para MEIs, feito para o **Hack Brasil 2
 
 Na demonstração, a IA recebe texto, foto, print e áudio de até 30 segundos e sugere rascunhos. O usuário confere e confirma antes de salvar o lançamento. O aplicativo processa as imagens e os áudios temporariamente e não armazena esses arquivos após o processamento. O Gemini Free é restrito à demonstração com dados fictícios. O tratamento pelo Google segue os termos do serviço gratuito.
 
-A demonstração oferece uma sessão isolada por visitante, iniciada com dados limpos a cada novo acesso.
+A demonstração oferece uma sessão isolada por visitante, iniciada com dados limpos a cada novo acesso, quando `DEMO_POR_VISITANTE=1`. Sem essa configuração, utiliza a conta compartilhada de demonstração.
 
 > Os cálculos fiscais e financeiros são feitos pela engine determinística e testada em `lib/engine`.
 
