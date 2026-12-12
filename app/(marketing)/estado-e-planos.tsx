@@ -54,6 +54,25 @@ export function EstadoEPlanos() {
           </div>
         </div>
         <p className="lp-corpo text-base">
+          Código aberto e testes automatizados verificáveis:{" "}
+          <a
+            href="https://github.com/ArthurSenna25/conta-comigo"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            repositório
+          </a>{" "}
+          e{" "}
+          <a
+            href="https://github.com/ArthurSenna25/conta-comigo/actions"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            execuções no GitHub Actions
+          </a>
+          .
+        </p>
+        <p className="lp-corpo text-base">
           Feito pela equipe É os D (PUC Campinas) para o Hack Brasil 2026. Atualizado em{" "}
           <time dateTime="2026-12-12">12/12/2026</time>.
         </p>
