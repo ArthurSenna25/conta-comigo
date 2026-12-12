@@ -27,8 +27,13 @@ const dados = {
   ],
 };
 
+const BARRA = String.fromCharCode(92);
+
+/** "<" vira barra+u003c: nenhum texto consegue fechar a tag <script>. */
+export function serializarJsonLd(valor: unknown): string {
+  return JSON.stringify(valor).replaceAll("<", `${BARRA}u003c`);
+}
+
 export function JsonLd() {
-  // "<" escapado para nenhum texto conseguir fechar a tag <script>.
-  const json = JSON.stringify(dados).replace(/</g, "\u003c");
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(dados) }} />;
 }
