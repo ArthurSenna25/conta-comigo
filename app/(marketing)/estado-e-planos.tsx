@@ -1,7 +1,7 @@
 const EXISTE = [
   "Demo pública: a conta de demonstração usa dados fictícios.",
   "Código aberto: o repositório é público no GitHub.",
-  "1.083 testes automatizados, em 82 arquivos.",
+  "1.084 testes automatizados, em 83 arquivos.",
   "O cálculo do limite e do DAS fica no código do app, não na IA.",
 ] as const;
 
@@ -53,6 +53,10 @@ export function EstadoEPlanos() {
             </p>
           </div>
         </div>
+        <p className="lp-corpo text-base">
+          Feito pela equipe É os D (PUC Campinas) para o Hack Brasil 2026. Atualizado em{" "}
+          <time dateTime="2026-12-12">12/12/2026</time>.
+        </p>
       </div>
     </section>
   );
