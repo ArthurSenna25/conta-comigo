@@ -86,6 +86,12 @@ describe("<FioDoLimite>", () => {
     expect(saida).toContain("104%, estourou");
   });
 
+  it("mantém separação textual real na escala", () => {
+    const saida = html();
+    expect(saida).toContain("R$ 0</span> ");
+    expect(saida).not.toContain("R$ 080%");
+  });
+
   it("estado vazio: Começando e trilho tracejado", () => {
     const saida = html({ vazio: true, faturadoCentavos: 0 });
     expect(saida).toContain("Começando");

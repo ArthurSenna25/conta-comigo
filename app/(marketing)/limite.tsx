@@ -8,6 +8,7 @@ import { LimiteVivo } from "@/components/landing/movimento/limite-vivo";
  */
 export function Limite() {
   const excesso = formatarCentavos(TOTAL_EXEMPLO_CENTAVOS - TETO_EXEMPLO_CENTAVOS);
+  const percentual = Math.floor((TOTAL_EXEMPLO_CENTAVOS / TETO_EXEMPLO_CENTAVOS) * 100);
 
   return (
     <section id="recursos" aria-labelledby="titulo-limite" data-fio="1" data-movimento="limite" className="lp-secao">
@@ -21,8 +22,8 @@ export function Limite() {
           O teto do MEI, desenhado em uma linha.
         </h2>
         <p className="sr-only">
-          Exemplo: {formatarCentavos(TOTAL_EXEMPLO_CENTAVOS)} faturados até novembro, {excesso} acima do teto de{" "}
-          {formatarCentavos(TETO_EXEMPLO_CENTAVOS)}.
+          Exemplo fictício: {formatarCentavos(TOTAL_EXEMPLO_CENTAVOS)} faturados até novembro, {percentual}% do teto e{" "}
+          {excesso} acima do limite de {formatarCentavos(TETO_EXEMPLO_CENTAVOS)}.
         </p>
         <LimiteVivo barras={barrasExemplo()} />
       </div>

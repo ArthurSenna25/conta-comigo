@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { flutuar, linhaDoCta, mostrarCtaFixo, parallax, prenderSigaOFio, revelar, sairDoPalco } from "./cenas";
 import { ligarFioEstatico, ligarFioScrub } from "./fio-fundo";
-import { ligarFio3d } from "./fio3d-ligar";
+import { agendarOcioso, ligarFio3d } from "./fio3d-ligar";
 import { CONSULTA_FIO3D, podeMontarFio3d } from "./fio3d-limites";
 import { holofote, ima, inclinar } from "./ponteiro";
 import { aplicarClasse, useEstatico } from "./preferencias";
@@ -14,6 +14,7 @@ const CLASSES_HTML = ["mv", "mv-pronto", "mv-abertura", "mv-abrindo", "mv-estati
 const ABERTURA_MS = 1400;
 const NAV_VIDRO_Y = 40;
 const CONSULTA_CELULAR = "(max-width: 767px)"; // mesmo corte do md:hidden do CTA fixo
+const CONSULTA_MOVIMENTO = "(min-width: 1280px) and (min-height: 600px) and (pointer: fine)";
 
 const CONDICOES = {
   reduzido: CONSULTA_REDUZIDO,
@@ -46,14 +47,18 @@ export function MotorMovimento() {
 
   useEffect(() => {
     if (estatico) return ligarFioEstatico(); // 05 L160/L166: o Fio SVG segue o scroll, sem GSAP
+    if (!window.matchMedia(CONSULTA_MOVIMENTO).matches) return;
     let desmontar: (() => void) | null = null;
     let ativo = true;
-    montar().then(
-      (d) => (ativo ? (desmontar = d) : d()),
-      (erro: unknown) => console.warn("[movimento] não montou; a landing segue estática.", erro),
-    );
+    const cancelar = agendarOcioso(() => {
+      montar().then(
+        (d) => (ativo ? (desmontar = d) : d()),
+        (erro: unknown) => console.warn("[movimento] não montou; a landing segue estática.", erro),
+      );
+    });
     return () => {
       ativo = false;
+      cancelar();
       desmontar?.();
     };
   }, [estatico]);

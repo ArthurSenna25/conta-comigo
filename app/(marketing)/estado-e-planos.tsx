@@ -1,7 +1,7 @@
 const EXISTE = [
   "Demo pública: a conta de demonstração usa dados fictícios.",
   "Código aberto: o repositório é público no GitHub.",
-  "1.081 testes automatizados, em 81 arquivos.",
+  "1.083 testes automatizados, em 82 arquivos.",
   "O cálculo do limite e do DAS fica no código do app, não na IA.",
 ] as const;
 

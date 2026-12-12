@@ -4,6 +4,7 @@ import {
   mesesCheios,
   nivelExemplo,
   preenchimento,
+  TETO_EXEMPLO_CENTAVOS,
   TOTAL_EXEMPLO_CENTAVOS,
   totalNoProgresso,
 } from "./limite-exemplo";
@@ -11,6 +12,11 @@ import {
 describe("dados de exemplo do limite", () => {
   it("somam R$ 84.240,00, o valor citado no texto da landing", () => {
     expect(TOTAL_EXEMPLO_CENTAVOS).toBe(8_424_000);
+  });
+
+  it("identificam o exemplo como acima do teto, em 104% e R$ 3.240,00 de excesso", () => {
+    expect(TOTAL_EXEMPLO_CENTAVOS - TETO_EXEMPLO_CENTAVOS).toBe(324_000);
+    expect(Math.floor((TOTAL_EXEMPLO_CENTAVOS / TETO_EXEMPLO_CENTAVOS) * 100)).toBe(104);
   });
 
   it("pintam cada barra pelo acumulado, com a faixa do engine: folga até jul, atenção de ago a out, estourou em nov", () => {
