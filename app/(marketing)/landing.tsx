@@ -1,5 +1,6 @@
 import "./landing.css";
 import { CtaFinal, Rodape } from "./cta-e-rodape";
+import { EstadoEPlanos } from "./estado-e-planos";
 import { Hero } from "./hero";
 import { ChatComFonte, IaSoRascunha } from "./ia-e-chat";
 import { Limite } from "./limite";
@@ -49,6 +50,7 @@ export function Landing() {
         <ChatComFonte />
         <Seguranca />
         <Perguntas />
+        <EstadoEPlanos />
         <CtaFinal />
       </main>
       <Rodape />
