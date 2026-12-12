@@ -12,7 +12,7 @@
 - Arthur (12/12, `feat/site-seo-geo`): SEO/GEO do site, commits atômicos.
   - Metadata (`metadataBase`, canonical, Open Graph, Twitter) em `layout.tsx`/`page.tsx`; JSON-LD SoftwareApplication + FAQPage em `(marketing)/json-ld.tsx` (texto puro, `<` escapado, sem rating nem preço; `PERGUNTAS` agora exportada).
   - `robots.ts` (bloqueia `/api` e rotas autenticadas; IA liberada) e `sitemap.ts` (5 páginas públicas). Termos e Privacidade perderam o `noindex` para constarem no sitemap.
-  - `public/llms.txt`; seção "Estado do projeto e planos" (`estado-e-planos.tsx`): 1.083 testes em 82 arquivos (`pnpm test` em 12/12), sem usuários pagantes, plano ~R$ 19,90 só como hipótese. Screenshot 390px conferido, sem estouro.
+  - `public/llms.txt`; seção "Estado do projeto e planos" (`estado-e-planos.tsx`): 1.084 testes em 83 arquivos (`pnpm test` em 12/12), sem usuários pagantes, plano ~R$ 19,90 só como hipótese. Screenshot 390px conferido, sem estouro.
   - Foto, print (imagem/PDF) e áudio (`MediaRecorder`) confirmados no código (`adicionar.tsx`, `gravador.ts`, `api/ingest`).
   - `/contato` (só texto e `mailto:`, sem formulário): rota exata liberada em `lib/security/rotas.ts` (+ testes), link no rodapé e na Privacidade; e-mail real nas páginas legais.
   - Build local exige `NEXT_PUBLIC_USE_MOCKS=false pnpm build` (o `.env.local` tem mocks ligados).
