@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { JsonLd } from "./(marketing)/json-ld";
 import { Landing } from "./(marketing)/landing";
 
 export const metadata: Metadata = {
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <Landing />;
+  return (
+    <>
+      <JsonLd />
+      <Landing />
+    </>
+  );
 }
