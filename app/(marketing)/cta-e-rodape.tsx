@@ -89,6 +89,11 @@ export function Rodape() {
             </Link>
           </li>
           <li>
+            <Link href="/contato" className="lp-nav-link rounded-full px-3">
+              Contato
+            </Link>
+          </li>
+          <li>
             <SwitchModoLeve />
           </li>
         </ul>

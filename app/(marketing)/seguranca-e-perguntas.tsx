@@ -51,7 +51,7 @@ export function Seguranca() {
 }
 
 // Resposta 1: LC 123/2006, art. 18-A, § 7º, III (a e b) e § 10, consultado em 24/11/2026 (detalhe em ia-e-chat.tsx).
-const PERGUNTAS = [
+export const PERGUNTAS = [
   [
     "O que acontece se eu passar do limite?",
     "O app avisa em âmbar ao chegar a 70% e a 90% do teto, e em vermelho ao atingir ou passar de 100%. Até 20% acima do teto, você segue MEI até dezembro, paga imposto sobre o excesso e vira microempresa no ano seguinte. O chat mostra a regra, com a fonte quando a resposta depende de uma referência.",

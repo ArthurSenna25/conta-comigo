@@ -4,7 +4,6 @@ import { DocumentoLegal } from "@/app/legal/documento-legal";
 export const metadata: Metadata = {
   title: "Termos de Uso · Conta Comigo",
   description: "Entenda como funciona o Conta Comigo, quais são os limites da ferramenta e como usar a demonstração.",
-  robots: { index: false, follow: true },
 };
 
 export default function PaginaTermos() {
@@ -58,7 +57,7 @@ export default function PaginaTermos() {
           é opcional e específica. Ela não é exigida para registrar um lançamento manual.
         </p>
         <p>
-          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para sennaarthur954@gmail.com. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
         </p>
       </section>
     </DocumentoLegal>

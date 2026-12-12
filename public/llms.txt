@@ -1,0 +1,25 @@
+# Conta Comigo
+
+> Assistente de papelada para MEI (microempreendedor individual) no Brasil. O MEI manda texto, foto, print ou áudio do que entrou ou saiu; a IA monta um rascunho do lançamento; o MEI confirma; o código do app calcula o limite anual do MEI e o DAS.
+
+Projeto do Hack Brasil 2026. Não substitui um contador. Não emite nota fiscal nem DAS.
+
+## Como funciona
+
+- A IA só lê o que você envia e monta o rascunho. Nenhum lançamento é salvo sem a sua confirmação.
+- Quem calcula limite e DAS é o código do app, com regras fixas e testadas. A IA nunca calcula imposto.
+- Limite anual do MEI: R$ 81 mil. O app avisa ao chegar a 70% e a 90% do teto e ao atingir ou passar de 100%.
+- Nesta versão de avaliação, a IA funciona na conta de demonstração (dados fictícios).
+
+## Links
+
+- [Demo pública](https://conta-comigo-tau.vercel.app): botão "Testar com a conta demo"
+- [Avaliação da IA](https://conta-comigo-tau.vercel.app/avaliacao-ia): como a IA foi testada e suas limitações
+- [Política de Privacidade](https://conta-comigo-tau.vercel.app/legal/privacidade)
+- [Termos de Uso](https://conta-comigo-tau.vercel.app/legal/termos)
+- [Código-fonte](https://github.com/ArthurSenna25/conta-comigo): repositório aberto
+- [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): regra do Simples Nacional e do MEI
+
+## Contato
+
+sennaarthur954@gmail.com

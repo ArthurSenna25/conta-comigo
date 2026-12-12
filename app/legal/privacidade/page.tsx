@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DocumentoLegal } from "@/app/legal/documento-legal";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade · Conta Comigo",
   description: "Saiba quais dados o Conta Comigo usa, para que servem e o que acontece se você autorizar o uso da IA.",
-  robots: { index: false, follow: true },
 };
 
 const lgpd = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm";
@@ -61,7 +61,7 @@ export default function PaginaPrivacidade() {
           de Uso e da leitura desta política. Você pode registrar lançamentos manualmente sem
           autorizar o envio. Quando o tratamento depende de consentimento, a LGPD permite
           revogá-lo a qualquer momento por um meio gratuito e facilitado (art. 8º, § 5º).
-          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para sennaarthur954@gmail.com (veja também a página de <Link href="/contato">contato</Link>). Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
         </p>
         <p>
           A integração com a API Gemini do Google funciona apenas na conta de demonstração.
@@ -101,7 +101,7 @@ export default function PaginaPrivacidade() {
           os direitos previstos na LGPD</a>.
         </p>
         <p>
-          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para privacidade@contacomigo.com.br. Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
+          Para pedir acesso, correção ou exclusão dos seus dados, ou revogar um consentimento, escreva para sennaarthur954@gmail.com (veja também a página de <Link href="/contato">contato</Link>). Respondemos em até 15 dias, respeitados os prazos legais aplicáveis.
         </p>
         <p>
           Os pedidos são atendidos por Arthur, líder do projeto Conta Comigo.
